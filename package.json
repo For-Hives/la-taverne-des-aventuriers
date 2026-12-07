@@ -35,7 +35,7 @@
     "@next/third-parties": "16.5.0",
     "@radix-ui/react-tabs": "^1.2.1",
     "@rive-app/canvas": "2.57.1",
-    "@rive-app/react-canvas": "4.41.0",
+    "@rive-app/react-canvas": "4.42.0",
     "@tailwindcss/typography": "0.5.20",
     "@vimeo/player": "2.30.4",
     "aos": "2.3.4",
