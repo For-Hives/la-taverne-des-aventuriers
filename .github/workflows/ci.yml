@@ -44,12 +44,14 @@ jobs:
   # Tests e2e et non-régression visuelle au pixel près, dans l'image Docker officielle de Playwright :
   # la même que scripts/visuel-docker.sh, qui produit les captures de référence (tests/e2e/captures).
   # Garder la version de l'image égale à celle de @playwright/test dans package.json (un seul groupe Renovate).
+  # L'image est épinglée par empreinte (tag@sha256) : un tag republié ne change pas ce qui tourne ici.
+  # Renovate met à jour le tag et l'empreinte ensemble.
   e2e-visuel:
     name: e2e-visuel
     runs-on: ubuntu-latest
     timeout-minutes: 30
     container:
-      image: mcr.microsoft.com/playwright:v1.64.1-noble
+      image: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:2f05f8a734509a7b3f26a912639488ee08f58a7b292d14d62271bcff9038768f
       options: --ipc=host --init
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
