@@ -1,6 +1,6 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"description": "Mises à jour automatiques : chaque PR Renovate fusionne seule (majeures comprises) quand les checks verifier et e2e-visuel sont verts. Le ruleset de main exige ces deux checks ; une mise à jour qui change l'écran fait échouer e2e-visuel (captures au pixel près) et la PR reste ouverte.",
+	"description": "Mises à jour automatiques : chaque PR Renovate fusionne seule quand les checks verifier et e2e-visuel sont verts, sauf les montées majeures, qui attendent une fusion à la main. Le ruleset de main exige ces deux checks ; une mise à jour qui change l'écran fait échouer e2e-visuel (captures au pixel près) et la PR reste ouverte. Un correctif de sécurité connu (alerte GitHub ou OSV) n'attend ni le délai de 3 jours ni la plage horaire.",
 	"extends": ["config:recommended", ":dependencyDashboard", ":semanticCommits"],
 	"timezone": "Europe/Paris",
 	"schedule": ["* 0-6 * * *"],
@@ -9,6 +9,11 @@
 	"rangeStrategy": "bump",
 	"minimumReleaseAge": "3 days",
 	"internalChecksFilter": "strict",
+	"osvVulnerabilityAlerts": true,
+	"vulnerabilityAlerts": {
+		"labels": ["security"],
+		"minimumReleaseAge": null
+	},
 	"automerge": true,
 	"automergeType": "pr",
 	"automergeStrategy": "squash",
@@ -56,9 +61,15 @@
 			"groupName": "rive"
 		},
 		{
-			"description": "Playwright : les deux paquets et l'image Docker de la CI (ci.yml, container.image) doivent garder la même version, sinon e2e-visuel échoue.",
+			"description": "Playwright : les deux paquets et l'image Docker de la CI (ci.yml, container.image) doivent garder la même version, sinon e2e-visuel échoue. L'image est épinglée par empreinte (tag@sha256) : Renovate met à jour le tag et l'empreinte ensemble.",
 			"matchPackageNames": ["playwright", "@playwright/test", "mcr.microsoft.com/playwright"],
 			"groupName": "playwright"
+		},
+		{
+			"description": "Image Docker de Playwright : pas de délai d'attente. Le registre mcr.microsoft.com ne donne pas la date de publication des tags ; avec le délai de 3 jours en mode strict, Renovate gardait donc l'image en attente pour toujours et ouvrait la PR Playwright avec les deux paquets seuls (e2e-visuel en échec, navigateur introuvable dans l'ancienne image). Les deux paquets npm du groupe gardent leurs 3 jours.",
+			"matchDatasources": ["docker"],
+			"matchPackageNames": ["mcr.microsoft.com/playwright"],
+			"minimumReleaseAge": null
 		},
 		{
 			"description": "Node, ses types et pnpm : 14 jours d'attente, car l'image de build de prod (Railpack, mise) refuse les versions de moins de 14 jours.",
@@ -74,6 +85,11 @@
 		{
 			"description": "Montée majeure de Node : pas de fusion automatique, il faut aussi changer RAILPACK_NODE_VERSION dans Coolify, sinon la prod reste sur l'ancienne version.",
 			"matchPackageNames": ["node", "@types/node"],
+			"matchUpdateTypes": ["major"],
+			"automerge": false
+		},
+		{
+			"description": "Montées majeures, tous paquets : pas de fusion automatique. La PR s'ouvre, les checks tournent, et un humain lit les notes de version avant de fusionner (main part seule en production). Règle à garder en dernier : elle l'emporte sur les précédentes.",
 			"matchUpdateTypes": ["major"],
 			"automerge": false
 		}
