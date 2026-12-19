@@ -13,18 +13,15 @@ const nextConfig: NextConfig = {
 	/* config options here */
 	images: {
 		...(fauxPocketBase.dangerouslyAllowLocalIP ? { dangerouslyAllowLocalIP: true } : {}),
+		// L'optimiseur (/_next/image) télécharge et décode ce qu'on lui désigne : seule source distante acceptée,
+		// les fichiers du PocketBase du site (pb.files.getURL). Pas de joker de sous-domaine.
+		// Si l'adresse du PocketBase change (PB_SERVER_URL), changer aussi cet hôte, sinon les images du CMS
+		// ne s'affichent plus. Vérifié par scripts/tests/config-images.test.mjs et scripts/smoke-test.mjs.
 		remotePatterns: [
 			...fauxPocketBase.fauxHote,
 			{
-				hostname: '**.andy-cinquin.fr',
-				protocol: 'https',
-			},
-			{
-				hostname: '**.latavernedesaventuriers.fr',
-				protocol: 'https',
-			},
-			{
-				hostname: '**.latavernedesaventuriers.com',
+				hostname: 'api.latavernedesaventuriers.fr',
+				pathname: '/api/files/**',
 				protocol: 'https',
 			},
 		],
