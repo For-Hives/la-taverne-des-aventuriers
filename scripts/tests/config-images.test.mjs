@@ -12,6 +12,7 @@ const VARIABLES = ['PB_INSTANTANE', 'FAKE_PB_PORT']
 const POCKETBASE_DU_SITE = {
 	hostname: 'api.latavernedesaventuriers.fr',
 	pathname: '/api/files/**',
+	port: '',
 	protocol: 'https',
 }
 
@@ -37,10 +38,11 @@ describe('next.config.ts : hôtes d’images', () => {
 		assert.deepEqual(images.remotePatterns, [POCKETBASE_DU_SITE])
 		assert.equal(images.dangerouslyAllowLocalIP, undefined)
 	})
-	test('production : aucun joker de sous-domaine, et un chemin imposé', () => {
+	test('production : aucun joker de sous-domaine, port par défaut, et un chemin imposé', () => {
 		for (const motif of chargerConfig().images.remotePatterns) {
 			assert.ok(!motif.hostname.includes('*'), `joker dans ${motif.hostname}`)
 			assert.equal(motif.protocol, 'https')
+			assert.equal(motif.port, '', `port libre pour ${motif.hostname}`)
 			assert.ok(motif.pathname, `pas de chemin imposé pour ${motif.hostname}`)
 		}
 	})

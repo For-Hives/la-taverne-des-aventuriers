@@ -210,6 +210,7 @@ async function main() {
 		'https://autre.andy-cinquin.fr/photo.png',
 		'https://api.latavernedesaventuriers.fr/hors-fichiers/photo.png',
 		'http://api.latavernedesaventuriers.fr/api/files/collection/id/photo.png',
+		'https://api.latavernedesaventuriers.fr:8443/api/files/collection/id/photo.png',
 	]) {
 		const refus = await fetch(`${BASE}/_next/image?url=${encodeURIComponent(url)}&w=256&q=75`)
 		await refus.text()
