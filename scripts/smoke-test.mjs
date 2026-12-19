@@ -201,6 +201,23 @@ async function main() {
 	const imageOk = image.status === 200 && image.headers.get('content-type') === 'image/webp'
 	console.log(`${imageOk ? 'ok ' : 'KO '} ${image.status} ${image.headers.get('content-type')} /_next/image`)
 	if (!imageOk) failures.push('/_next/image')
+	// Hôtes d'images (next.config.ts) : hors des fichiers du PocketBase du site, l'optimiseur refuse (400) sans rien
+	// télécharger, avec les mêmes largeur et qualité que l'image locale ci-dessus. Avant, tout sous-domaine des
+	// domaines du site et de andy-cinquin.fr était accepté.
+	for (const url of [
+		'https://autre.latavernedesaventuriers.fr/photo.png',
+		'https://autre.latavernedesaventuriers.com/photo.png',
+		'https://autre.andy-cinquin.fr/photo.png',
+		'https://api.latavernedesaventuriers.fr/hors-fichiers/photo.png',
+		'http://api.latavernedesaventuriers.fr/api/files/collection/id/photo.png',
+		'https://api.latavernedesaventuriers.fr:8443/api/files/collection/id/photo.png',
+	]) {
+		const refus = await fetch(`${BASE}/_next/image?url=${encodeURIComponent(url)}&w=256&q=75`)
+		await refus.text()
+		const refusOk = refus.status === 400
+		console.log(`${refusOk ? 'ok ' : 'KO '} ${refus.status} /_next/image refuse ${url}`)
+		if (!refusOk) failures.push(`/_next/image accepte ${url}`)
+	}
 	failures.push(...(await checkSitemapAndRobots()))
 	failures.push(...(await checkColoredTitles()))
 	for (const [path, size] of RIVE) {
