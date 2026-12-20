@@ -1,6 +1,6 @@
 import Image from 'next/image'
 
-import { getDrinkList } from '@/app/actions/services/DrinksData/getDrinkList.service' // Importing the function to get the list of drinks
+import { type DrinkCollection, getDrinkList } from '@/app/actions/services/DrinksData/getDrinkList.service' // Importing the function to get the list of drinks
 import { formatDrinkName } from '@/utils/FormatDrinksName' // Importing the DrinkDivComponent
 
 // Defining the Drink interface
@@ -42,7 +42,7 @@ const mapRecordToDrink = (record: RecordModel, collection_name: string): Drink =
 
 // Update the props interface
 interface DrinkElementProps {
-	readonly collection_name: string
+	readonly collection_name: DrinkCollection
 	readonly priceDisplay?: 'global' | 'individual'
 }
 

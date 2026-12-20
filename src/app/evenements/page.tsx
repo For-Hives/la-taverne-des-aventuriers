@@ -8,6 +8,7 @@ import { Timeline } from '@/components/Events/Timeline'
 import FooterComponent from '@/components/Global/Footer.component'
 import Navbar from '@/components/Global/Navbar.component'
 import MobileNavbar from '@/components/Global/NavbarMobile.component'
+import { jsonLd } from '@/lib/json-ld'
 import { stripColorMarks, textToSpanColored } from '@/utils/textToSpanColored'
 
 export const revalidate = 10
@@ -111,7 +112,7 @@ export default async function Page() {
 			<script
 				type="application/ld+json"
 				dangerouslySetInnerHTML={{
-					__html: JSON.stringify(structuredData),
+					__html: jsonLd(structuredData),
 				}}
 			/>
 			<div className="relative min-h-screen">

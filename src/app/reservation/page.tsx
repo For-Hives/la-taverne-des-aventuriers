@@ -9,6 +9,7 @@ import ReservationComponent from '@/components/Contact/Reservation.component'
 import FooterComponent from '@/components/Global/Footer.component'
 import Navbar from '@/components/Global/Navbar.component'
 import MobileNavbar from '@/components/Global/NavbarMobile.component'
+import { jsonLd } from '@/lib/json-ld'
 
 export const revalidate = 10
 
@@ -84,7 +85,7 @@ export default async function Reservation() {
 			<script
 				type="application/ld+json"
 				dangerouslySetInnerHTML={{
-					__html: JSON.stringify(structuredData),
+					__html: jsonLd(structuredData),
 				}}
 			/>
 			{/* SEO H1 heading - visually hidden but present for search engines */}

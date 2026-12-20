@@ -92,6 +92,12 @@ describe('services PocketBase', () => {
 		assert.equal((await getWineData()).length, 4)
 	})
 
+	test("carte : getDrinkList refuse toute collection qui n'est pas une section de boissons", async () => {
+		for (const collection of ['contact_page', '_superusers', 'users', 'Cocktails/../users']) {
+			await assert.rejects(getDrinkList(collection), /Collection de boissons inconnue/)
+		}
+	})
+
 	test('pied de page : liens internes', async () => {
 		const pied = await getFooterData()
 		assert.equal(pied.menu_url, '/carte')

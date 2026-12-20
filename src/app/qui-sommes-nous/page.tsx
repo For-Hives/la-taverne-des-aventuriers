@@ -6,6 +6,7 @@ import FooterComponent from '@/components/Global/Footer.component'
 import Navbar from '@/components/Global/Navbar.component'
 import MobileNavbar from '@/components/Global/NavbarMobile.component'
 import { ReservationElementComponent as WhoAreWeElementComponent } from '@/components/Reservation/ReservationElementsSection'
+import { jsonLd } from '@/lib/json-ld'
 import { stripColorMarks } from '@/utils/textToSpanColored'
 
 export const revalidate = 10
@@ -68,7 +69,7 @@ export default async function Page() {
 			<script
 				type="application/ld+json"
 				dangerouslySetInnerHTML={{
-					__html: JSON.stringify(structuredData),
+					__html: jsonLd(structuredData),
 				}}
 			/>
 			<div className="flex flex-col items-center">
