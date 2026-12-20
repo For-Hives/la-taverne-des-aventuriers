@@ -83,7 +83,7 @@
 			"allowedVersions": "/^v?\\d*[02468]\\./"
 		},
 		{
-			"description": "Montée majeure de Node : pas de fusion automatique, il faut aussi changer RAILPACK_NODE_VERSION dans Coolify, sinon la prod reste sur l'ancienne version.",
+			"description": "Montée majeure de Node : pas de fusion automatique. La production prend la version de .node-version (Railpack), comme la CI.",
 			"matchPackageNames": ["node", "@types/node"],
 			"matchUpdateTypes": ["major"],
 			"automerge": false
