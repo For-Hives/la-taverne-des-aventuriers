@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { getNavBarData } from '@/app/actions/services/getNavData.service'
 import Navbar from '@/components/Global/Navbar.component'
 import MobileNavbar from '@/components/Global/NavbarMobile.component'
+import { jsonLd } from '@/lib/json-ld'
 
 export const revalidate = 10
 
@@ -59,7 +60,7 @@ export default async function LegalPage() {
 			<script
 				type="application/ld+json"
 				dangerouslySetInnerHTML={{
-					__html: JSON.stringify(structuredData),
+					__html: jsonLd(structuredData),
 				}}
 			/>
 			<div className="min-h-screen pt-24">

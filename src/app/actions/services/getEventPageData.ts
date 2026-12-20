@@ -1,4 +1,4 @@
-'use server'
+import 'server-only'
 import { authWithPocketBase } from '@/app/actions/AuthService' // Importing the authentication function for PocketBase
 
 /**

@@ -8,6 +8,7 @@ import MapSection from '@/components/Contact/MapSection.component'
 import FooterComponent from '@/components/Global/Footer.component'
 import Navbar from '@/components/Global/Navbar.component'
 import MobileNavbar from '@/components/Global/NavbarMobile.component'
+import { jsonLd } from '@/lib/json-ld'
 
 export const revalidate = 10
 
@@ -93,7 +94,7 @@ export default async function Contact() {
 			<script
 				type="application/ld+json"
 				dangerouslySetInnerHTML={{
-					__html: JSON.stringify(structuredData),
+					__html: jsonLd(structuredData),
 				}}
 			/>
 			<div className="flex min-h-screen w-full flex-col items-center">

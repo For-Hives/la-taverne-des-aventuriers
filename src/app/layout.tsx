@@ -8,6 +8,7 @@ import Script from 'next/script'
 import type React from 'react'
 
 import { getContactData } from '@/app/actions/services/getContactPageData.service'
+import { jsonLd } from '@/lib/json-ld'
 
 // Font configurations
 const ObraLetra = localFont({
@@ -254,7 +255,7 @@ export default async function RootLayout({
 				<script
 					type="application/ld+json"
 					dangerouslySetInnerHTML={{
-						__html: JSON.stringify(structuredData),
+						__html: jsonLd(structuredData),
 					}}
 				/>
 				{/* Preconnect for third-party domains */}

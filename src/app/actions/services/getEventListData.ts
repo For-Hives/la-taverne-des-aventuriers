@@ -1,4 +1,4 @@
-'use server'
+import 'server-only'
 import { authWithPocketBase } from '@/app/actions/AuthService' // Importing the function to authenticate and connect with PocketBase
 import type { EventData } from '@/app/actions/services/getEventData'
 

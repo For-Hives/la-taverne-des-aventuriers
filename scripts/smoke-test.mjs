@@ -177,6 +177,37 @@ async function checkSitemapAndRobots() {
 	return failures
 }
 
+// En-têtes de sécurité (next.config.ts) : sur une page, une ressource statique et une 404. Pas d'en-tête X-Powered-By.
+const SECURITY_HEADERS = {
+	'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+	'referrer-policy': 'strict-origin-when-cross-origin',
+	'strict-transport-security': 'max-age=31536000',
+	'x-content-type-options': 'nosniff',
+	'x-frame-options': 'SAMEORIGIN',
+}
+
+async function checkSecurityHeaders() {
+	const failures = []
+	for (const path of ['/', '/carte', '/robots.txt', '/page-qui-n-existe-pas']) {
+		const res = await fetch(BASE + path)
+		await res.text()
+		const wrong = Object.entries(SECURITY_HEADERS).filter(([name, value]) => res.headers.get(name) !== value)
+		const poweredBy = res.headers.get('x-powered-by')
+		const ok = wrong.length === 0 && poweredBy === null
+		console.log(`${ok ? 'ok ' : 'KO '} ${path} en-têtes de sécurité`)
+		for (const [name] of wrong) console.log(`    ${name} : ${res.headers.get(name)}`)
+		if (poweredBy !== null) console.log(`    x-powered-by : ${poweredBy}`)
+		if (!ok) failures.push(`${path} : en-têtes de sécurité`)
+	}
+	// /battle n'existe pas : redirection vers la battle des cocktails (lien encore présent dans le CMS).
+	const battle = await fetch(`${BASE}/battle`, { redirect: 'manual' })
+	await battle.text()
+	const battleOk = battle.status === 307 && battle.headers.get('location') === '/battle/cocktails'
+	console.log(`${battleOk ? 'ok ' : 'KO '} ${battle.status} /battle → ${battle.headers.get('location')}`)
+	if (!battleOk) failures.push('/battle : redirection')
+	return failures
+}
+
 const hasReplacementChar = bytes => {
 	for (let i = 0; i + 2 < bytes.length; i += 1) {
 		if (bytes[i] === 0xef && bytes[i + 1] === 0xbf && bytes[i + 2] === 0xbd) return true
@@ -219,6 +250,7 @@ async function main() {
 		if (!refusOk) failures.push(`/_next/image accepte ${url}`)
 	}
 	failures.push(...(await checkSitemapAndRobots()))
+	failures.push(...(await checkSecurityHeaders()))
 	failures.push(...(await checkColoredTitles()))
 	for (const [path, size] of RIVE) {
 		const res = await fetch(BASE + path)

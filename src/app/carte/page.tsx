@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import type { DrinkCollection } from '@/app/actions/services/DrinksData/getDrinkList.service'
 import { getNavBarData } from '@/app/actions/services/getNavData.service'
 import BattleBanner from '@/components/CocktailBattle/BattleBanner.component'
 import BackToTop from '@/components/Global/BackToTop.component'
@@ -11,6 +12,7 @@ import DrinkElement from '@/components/Menu/DrinkElement.component'
 import MenuDock from '@/components/Menu/MenuDock.component'
 import SoftsAndHotElement from '@/components/Menu/SoftsAndHotElement.component'
 import TravelersPleasureElement from '@/components/Menu/TravelersPleasureElement.component'
+import { jsonLd } from '@/lib/json-ld'
 
 export const revalidate = 10
 
@@ -48,7 +50,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Page() {
 	const navItems = await getNavBarData()
 
-	const listDrinkCollection = ['Cocktails', 'Mocktails', 'Shooters', 'Short_long_drinks', 'Planches']
+	const listDrinkCollection: DrinkCollection[] = ['Cocktails', 'Mocktails', 'Shooters', 'Short_long_drinks', 'Planches']
 
 	// Whether to show prices globally (at top of section) or individually
 	const pricingConfig = {
@@ -106,7 +108,7 @@ export default async function Page() {
 			<script
 				type="application/ld+json"
 				dangerouslySetInnerHTML={{
-					__html: JSON.stringify(structuredData),
+					__html: jsonLd(structuredData),
 				}}
 			/>
 			{/* SEO H1 heading - visually hidden but present for search engines */}
