@@ -29,6 +29,8 @@ const PAGES = [
 	['/battle/mocktails', 200, 'Mocktail A'],
 	['/mentions-legales', 200, 'Mentions'],
 	['/plan-du-site', 200, 'Plan du site | La Taverne des Aventuriers'],
+	// Contrôle de santé de Coolify : 200 sans dépendre de PocketBase (voir aussi le serveur sans PocketBase plus bas).
+	['/api/health', 200, '{"status":"ok"}'],
 	['/page-qui-n-existe-pas', 404, ''],
 	// Un événement inconnu doit donner la 404 du site, pas une erreur 500.
 	['/evenements/evenement-inconnu', 404, 'noindex', ['could not be found', 'Événement non trouvé']],
@@ -232,6 +234,10 @@ async function main() {
 	const outageBase = `http://127.0.0.1:${OUTAGE_PORT}`
 	servers.push(startServer(OUTAGE_PORT, { PB_SERVER_URL: OUTAGE_PB_URL, PB_USER_TOKEN: 'jeton-factice' }))
 	await waitForServer(outageBase)
+	const health = await fetch(`${outageBase}/api/health`)
+	const healthOk = health.status === 200 && (await health.text()) === '{"status":"ok"}'
+	console.log(`${healthOk ? 'ok ' : 'KO '} ${health.status} /api/health (PocketBase injoignable)`)
+	if (!healthOk) failures.push('/api/health (PocketBase injoignable)')
 	const outage = await fetch(`${outageBase}/evenements/pocketbase-injoignable`)
 	await outage.text()
 	const outageOk = outage.status >= 500

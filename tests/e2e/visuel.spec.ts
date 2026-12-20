@@ -6,6 +6,12 @@ import { expect, masquerElementsFixes, PAGES, preparerPage, test } from './outil
 // Au-delà de cette hauteur, capture par tranches : d'un seul tenant, Chromium laisse des tuiles vides
 // sur les très longues pages (/evenements dépasse 60 000 px avec ses 100 événements).
 const SEUIL_TRANCHES = 8000
+
+// Seule exception au « zéro pixel » : écran d'ouverture de /contact en téléphone. Les deux bords verticaux d'une
+// carte (x = 39 et x = 349) changent d'un niveau de couleur d'une exécution à l'autre sur le runner GitHub : 8 pixels
+// en échec sur main (run 50444137148), même échec sur une PR Renovate (run 49708318212). Ce test rouge au hasard
+// bloquait la fusion automatique des mises à jour. Toute autre capture reste à 0.
+const TOLERANCE_ECRAN: Record<string, number> = { contact: 20 }
 const TRANCHE = 4000
 
 for (const [nom, chemin, statut] of PAGES) {
@@ -26,7 +32,7 @@ for (const [nom, chemin, statut] of PAGES) {
 			// Téléphone : la barre de navigation fixe est dessinée à une hauteur variable dans une capture pleine
 			// page. On la vérifie dans l'écran d'ouverture, puis on masque les éléments fixes pour la page entière.
 			// (En bureau, la capture pleine page la place toujours en haut : une seule capture suffit.)
-			await expect(page).toHaveScreenshot(`${nom}-ecran.png`, { mask })
+			await expect(page).toHaveScreenshot(`${nom}-ecran.png`, { mask, maxDiffPixels: TOLERANCE_ECRAN[nom] ?? 0 })
 			await masquerElementsFixes(page)
 		}
 		const { hauteur, largeur } = await page.evaluate(() => ({

@@ -1,6 +1,6 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"description": "Mises à jour automatiques : chaque PR Renovate fusionne seule quand les checks verifier et e2e-visuel sont verts, sauf les montées majeures, qui attendent une fusion à la main. Le ruleset de main exige ces deux checks ; une mise à jour qui change l'écran fait échouer e2e-visuel (captures au pixel près) et la PR reste ouverte. Un correctif de sécurité connu (alerte GitHub ou OSV) n'attend ni le délai de 3 jours ni la plage horaire.",
+	"description": "Mises à jour automatiques : chaque PR Renovate fusionne seule quand les checks verifier et e2e-visuel sont verts, sauf les montées majeures (étiquette major), les mineures d'un paquet en 0.x et les remplacements de paquet, qui attendent une fusion à la main. Le ruleset de main exige ces deux checks ; une mise à jour qui change l'écran fait échouer e2e-visuel (captures au pixel près) et la PR reste ouverte. Un correctif de sécurité connu (alerte GitHub ou OSV) n'attend ni le délai de 3 jours ni la plage horaire.",
 	"extends": ["config:recommended", ":dependencyDashboard", ":semanticCommits"],
 	"timezone": "Europe/Paris",
 	"schedule": ["* 0-6 * * *"],
@@ -89,8 +89,20 @@
 			"automerge": false
 		},
 		{
-			"description": "Montées majeures, tous paquets : pas de fusion automatique. La PR s'ouvre, les checks tournent, et un humain lit les notes de version avant de fusionner (main part seule en production). Règle à garder en dernier : elle l'emporte sur les précédentes.",
+			"description": "Paquets en 0.x (pocketbase, class-variance-authority, @tailwindcss/typography…) : en SemVer, une mineure 0.x peut casser. Seuls les correctifs (patch) fusionnent seuls ; une mineure attend une fusion à la main.",
+			"matchCurrentVersion": "/^v?0\\./",
+			"matchUpdateTypes": ["minor"],
+			"automerge": false
+		},
+		{
+			"description": "Remplacement d'un paquet par un autre (preset replacements de config:recommended) : jamais fusionné seul.",
+			"matchUpdateTypes": ["replacement"],
+			"automerge": false
+		},
+		{
+			"description": "Montées majeures, tous paquets : pas de fusion automatique, étiquette major. La PR s'ouvre, les checks tournent, et un humain lit les notes de version avant de fusionner (main part seule en production). addLabels plutôt que labels : un correctif de sécurité majeur garde aussi l'étiquette security. Règle à garder en dernier : elle l'emporte sur les précédentes.",
 			"matchUpdateTypes": ["major"],
+			"addLabels": ["major"],
 			"automerge": false
 		}
 	]
