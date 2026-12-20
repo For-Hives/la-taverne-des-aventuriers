@@ -40,6 +40,12 @@ jobs:
         run: pnpm build:ci
       - name: Tests unitaires, d'intégration et de fumée
         run: pnpm test
+      # Test de bout en bout du plan du site (scripts/tests/e2e-plan-du-site.mjs), sur le même build que le test de
+      # fumée : Chromium de la version de playwright du lockfile.
+      - name: Navigateur pour le test du plan du site
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Test de bout en bout du plan du site
+        run: pnpm test:e2e
 
   # Tests e2e et non-régression visuelle au pixel près, dans l'image Docker officielle de Playwright :
   # la même que scripts/visuel-docker.sh, qui produit les captures de référence (tests/e2e/captures).
