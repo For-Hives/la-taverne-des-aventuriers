@@ -140,7 +140,9 @@ pnpm tsc
 | --- | --- |
 | `pnpm test:unit` | Unitaires (utilitaires, sitemap, extraction de l'instantané) et intégration des services PocketBase contre un faux PocketBase |
 | `pnpm build:ci && pnpm test` | Unitaires + test de fumée HTTP sur données factices |
-| `pnpm test:visuel:docker` | e2e (navigation, liens, SEO, robots, sitemap) et **non-régression visuelle au pixel près** de toutes les pages publiques, bureau et téléphone, dans l'image Docker officielle de Playwright (la même qu'en CI) |
+| `pnpm build:ci && pnpm test:e2e` | Plan du site dans Chromium : chaque lien répond |
+| `pnpm build:instantane && pnpm test:navigateur` | Chaque page publique dans Chromium, bureau et téléphone : statut, titre, images, mise en forme, aucune erreur JavaScript. Navigation, liens, SEO, robots, sitemap. Bloquant en CI (`e2e-visuel`) |
+| `pnpm test:visuel:docker` | La même chose, plus la **non-régression visuelle au pixel près** de toutes les pages publiques, dans l'image Docker officielle de Playwright (la même qu'en CI). Bloquant en CI (`e2e-visuel`), sauf la capture de `/evenements`, instable, qui ne se vérifie qu'à la main avec cette commande |
 | `pnpm test:visuel:maj` | Régénère les captures de référence (`tests/e2e/captures/`) après un changement d'interface voulu |
 | `pnpm instantane:extraire` | Recapture l'instantané des données depuis la production (`tests/instantane/`), en lecture seule |
 
@@ -200,14 +202,15 @@ la-taverne-des-aventuriers/
 │       ├── icons/                # Favicons and PWA icons
 │       └── animation/            # Rive animation files
 ├── biome.json                    # Biome configuration
-├── tailwind.config.ts            # Tailwind configuration
+├── playwright.config.ts          # Browser tests configuration
 ├── tsconfig.json                 # TypeScript configuration
-└── nixpacks.toml                 # Deployment configuration
+└── .node-version                 # Node version (CI and production)
 ```
 
 ## 🌐 Deployment
 
-The project is optimized for deployment with **Nixpacks**. Configuration is available in `nixpacks.toml`.
+The site is deployed on Coolify with **Railpack**, without a config file: the Node version comes from `.node-version` and
+the pnpm version from `engines.pnpm` in `package.json`. Every merge into `main` goes to production.
 
 ### Production Build
 

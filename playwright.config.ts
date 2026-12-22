@@ -2,6 +2,9 @@ import { defineConfig } from '@playwright/test'
 
 // Tests e2e et visuels, sur un `next start` alimenté par l'instantané des données (tests/instantane)
 // et une date figée : voir scripts/instantane/avec-instantane.mjs.
+// Les captures (visuel.spec.ts) ne tournent que si VISUEL est défini, ce que font la CI et scripts/visuel-docker.sh :
+// hors de l'image Docker, les polices diffèrent et tout serait rouge. Elles bloquent en CI, sauf celle de /evenements,
+// instable d'un passage à l'autre : ci.yml l'écarte, scripts/visuel-docker.sh la garde.
 // Les captures de référence se produisent dans l'image Docker officielle de Playwright, la même qu'en CI :
 // pnpm test:visuel:docker (vérifier) et pnpm test:visuel:maj (régénérer).
 const PORT = Number(process.env.E2E_PORT ?? 13300)
@@ -33,9 +36,11 @@ export default defineConfig({
 		{ name: 'telephone', use: { hasTouch: true, isMobile: false, viewport: { height: 844, width: 390 } } },
 	],
 	reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
+	// Aucune seconde chance, sauf pour les captures : voir visuel.spec.ts.
 	retries: 0,
 	snapshotPathTemplate: '{testDir}/captures/{projectName}/{arg}{ext}',
 	testDir: 'tests/e2e',
+	testIgnore: process.env.VISUEL ? [] : ['**/visuel.spec.ts'],
 	timeout: 180_000,
 	use: {
 		baseURL: URL_BASE,
