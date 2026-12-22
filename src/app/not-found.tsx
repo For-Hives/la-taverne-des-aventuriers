@@ -8,20 +8,15 @@ import Navbar from '@/components/Global/Navbar.component'
 import MobileNavbar from '@/components/Global/NavbarMobile.component'
 
 export default function Home() {
-	const [dataNavbar, setDataNavbar] = useState<NavBarData | null>(null)
+	// Menu vide au départ : le décor et le logo, lien vers l'accueil, s'affichent sans attendre PocketBase.
+	const [dataNavbar, setDataNavbar] = useState<NavBarData>([])
 
 	useEffect(() => {
-		const fetchNavData = async () => {
-			const data = await getNavBarData()
-			setDataNavbar(data)
-		}
-
-		fetchNavData()
+		// Si PocketBase ne répond pas, la page reste utilisable sans les entrées du menu.
+		getNavBarData()
+			.then(setDataNavbar)
+			.catch(() => {})
 	}, [])
-
-	if (!dataNavbar) {
-		return <div>Loading...</div>
-	}
 
 	return (
 		<div
