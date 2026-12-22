@@ -1,7 +1,7 @@
 // Non-régression visuelle au pixel près : chaque page publique, en bureau et en téléphone, sur les données
 // figées de tests/instantane. Références dans tests/e2e/captures/, produites dans l'image Docker de Playwright
 // (pnpm test:visuel:maj). Un seul pixel d'écart fait échouer le test.
-// À lancer à la main (pnpm test:visuel:docker) : ce fichier est ignoré en CI, voir playwright.config.ts.
+// Contrôle bloquant en CI, sauf la capture de /evenements, instable : elle se lance à la main (pnpm test:visuel:docker).
 import { expect, masquerElementsFixes, PAGES, preparerPage, STYLE_CAPTURE, test } from './outils'
 
 // Au-delà de cette hauteur, capture par tranches : d'un seul tenant, Chromium laisse des tuiles vides

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tests e2e et visuels dans l'image Docker officielle de Playwright, celle de la CI : seules les captures
 # produites ici font référence (polices, rendu et optimisation d'images identiques).
-# VISUEL=1 ajoute les captures (visuel.spec.ts), que la CI ne lance pas : voir playwright.config.ts.
+# VISUEL=1 ajoute les captures (visuel.spec.ts), celle de /evenements comprise, que la CI écarte : voir playwright.config.ts.
 # Usage : scripts/visuel-docker.sh [arguments de playwright test]
 #   pnpm test:visuel:docker            vérifier
 #   pnpm test:visuel:maj               régénérer les captures de référence (tests/e2e/captures)

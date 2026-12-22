@@ -141,8 +141,8 @@ pnpm tsc
 | `pnpm test:unit` | Unitaires (utilitaires, sitemap, extraction de l'instantané) et intégration des services PocketBase contre un faux PocketBase |
 | `pnpm build:ci && pnpm test` | Unitaires + test de fumée HTTP sur données factices |
 | `pnpm build:ci && pnpm test:e2e` | Plan du site dans Chromium : chaque lien répond |
-| `pnpm build:instantane && pnpm test:navigateur` | Chaque page publique dans Chromium, bureau et téléphone : statut, titre, images, mise en forme, aucune erreur JavaScript. Navigation, liens, SEO, robots, sitemap. **Contrôle bloquant en CI** (`e2e-visuel`) |
-| `pnpm test:visuel:docker` | La même chose, plus la **non-régression visuelle au pixel près**, dans l'image Docker officielle de Playwright. À lancer à la main : les captures ne bloquent pas la CI |
+| `pnpm build:instantane && pnpm test:navigateur` | Chaque page publique dans Chromium, bureau et téléphone : statut, titre, images, mise en forme, aucune erreur JavaScript. Navigation, liens, SEO, robots, sitemap. Bloquant en CI (`e2e-visuel`) |
+| `pnpm test:visuel:docker` | La même chose, plus la **non-régression visuelle au pixel près** de toutes les pages publiques, dans l'image Docker officielle de Playwright (la même qu'en CI). Bloquant en CI (`e2e-visuel`), sauf la capture de `/evenements`, instable, qui ne se vérifie qu'à la main avec cette commande |
 | `pnpm test:visuel:maj` | Régénère les captures de référence (`tests/e2e/captures/`) après un changement d'interface voulu |
 | `pnpm instantane:extraire` | Recapture l'instantané des données depuis la production (`tests/instantane/`), en lecture seule |
 

@@ -1,6 +1,6 @@
 // Parcours dans un vrai navigateur, sur les données figées : chaque page répond et s'affiche en entier sans erreur, la
 // navigation principale (bureau et téléphone) et le pied de page mènent aux bonnes pages, les données arrivent jusqu'à
-// l'écran. C'est ce contrôle qui autorise Renovate à fusionner seul une mise à jour.
+// l'écran. Avec les captures (visuel.spec.ts), ce contrôle autorise Renovate à fusionner seul une mise à jour.
 // Le site n'a aucun formulaire : le contact passe par un lien mailto, la réservation par des liens.
 import {
 	elementsTransparents,
