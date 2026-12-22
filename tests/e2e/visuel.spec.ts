@@ -1,6 +1,6 @@
 // Non-régression visuelle au pixel près : chaque page publique, en bureau et en téléphone, sur les données
 // figées de tests/instantane. Références dans tests/e2e/captures/, produites dans l'image Docker de Playwright
-// (pnpm test:visuel:maj). Un seul pixel d'écart fait échouer le test.
+// (pnpm test:visuel:maj). Un seul pixel d'écart fait échouer le test, sauf dans TOLERANCE_ECRAN.
 // Contrôle bloquant en CI, sauf la capture de /evenements, instable : elle se lance à la main (pnpm test:visuel:docker).
 import { expect, masquerElementsFixes, PAGES, preparerPage, STYLE_CAPTURE, test } from './outils'
 
@@ -8,19 +8,24 @@ import { expect, masquerElementsFixes, PAGES, preparerPage, STYLE_CAPTURE, test 
 // sur les très longues pages (/evenements dépasse 60 000 px avec ses 100 événements).
 const SEUIL_TRANCHES = 8000
 
-// Seule exception au « zéro pixel » : écran d'ouverture de /contact en téléphone. Les deux bords verticaux d'une
+// Exceptions au « zéro pixel », sur deux écrans d'ouverture en téléphone. /contact : les deux bords verticaux d'une
 // carte (x = 39 et x = 349) changent d'un niveau de couleur d'une exécution à l'autre sur le runner GitHub : 8 pixels
 // en échec sur main (run 50444137148), même échec sur une PR Renovate (run 49708318212). Ce test rouge au hasard
-// bloquait la fusion automatique des mises à jour. Toute autre capture reste à 0.
-const TOLERANCE_ECRAN: Record<string, number> = { contact: 20 }
+// bloquait la fusion automatique des mises à jour. /bibliotheque-de-jeux : un seul pixel (15, 753), toujours le même,
+// change de 11 niveaux de bleu (runs 50583147873 et 51070528912). Toute autre capture reste à 0.
+const TOLERANCE_ECRAN: Record<string, number> = { 'bibliotheque-de-jeux': 1, contact: 20 }
 const TRANCHE = 4000
+
+// Une seconde chance pour les captures, et elles seules : environ une fois sur mille, Chromium lisse le texte d'un écran
+// en niveaux de gris au lieu du sous-pixel des références (/reservation, run 51070528912 ; /battle/mocktails, run
+// 51074405090). Un vrai changement d'aspect échoue aux deux essais et bloque toujours.
+test.describe.configure({ retries: 1 })
 
 for (const [nom, chemin, statut] of PAGES) {
 	test(`visuel ${nom}`, async ({ erreursPage, page }) => {
 		const reponse = await page.goto(chemin, { waitUntil: 'load' })
 		expect(reponse?.status()).toBe(statut)
-		await preparerPage(page)
-		await page.addStyleTag({ content: STYLE_CAPTURE })
+		await preparerPage(page, STYLE_CAPTURE)
 		// Flou d'arrière-plan (backdrop-filter : badges des battles, dock de la carte, cartes d'événements) : son
 		// rendu varie de quelques pixels d'une exécution à l'autre dans Chromium. Ces zones sont masquées (aplat).
 		await page.evaluate(() => {

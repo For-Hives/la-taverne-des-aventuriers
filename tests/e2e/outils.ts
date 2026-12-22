@@ -116,8 +116,11 @@ export const STYLE_CAPTURE = `
 	iframe[src*="vimeo"], canvas { visibility: hidden !important; }
 `
 
-/** Fait défiler toute la page pour déclencher les apparitions au défilement, puis attend images et polices. */
-export async function preparerPage(page: Page) {
+/**
+ * Fait défiler toute la page pour déclencher les apparitions au défilement, puis attend images et polices.
+ * `style` (captures seulement) est posé avant les dernières attentes, comme lors de la production des références.
+ */
+export async function preparerPage(page: Page, style?: string) {
 	// Pas d'horloge figée côté navigateur : GSAP avance avec Date.now, le chargeur ne disparaîtrait jamais.
 	// Les dates affichées dépendent du serveur, figé par DATE_FIGEE (scripts/instantane/figer-date.mjs).
 	// Le chargeur finit à opacité 0 (il reste dans le DOM) : on attend cet état, échec franc sinon.
@@ -158,6 +161,7 @@ export async function preparerPage(page: Page) {
 		await document.fonts.ready
 	})
 	await page.evaluate(() => window.scrollTo({ behavior: 'instant', top: 0 }))
+	if (style) await page.addStyleTag({ content: style })
 	await page.waitForLoadState('networkidle')
 	// Laisse finir les animations JS (GSAP, framer-motion) relancées par le retour en haut de page.
 	await page.waitForFunction(

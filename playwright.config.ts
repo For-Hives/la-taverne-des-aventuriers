@@ -36,6 +36,7 @@ export default defineConfig({
 		{ name: 'telephone', use: { hasTouch: true, isMobile: false, viewport: { height: 844, width: 390 } } },
 	],
 	reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
+	// Aucune seconde chance, sauf pour les captures : voir visuel.spec.ts.
 	retries: 0,
 	snapshotPathTemplate: '{testDir}/captures/{projectName}/{arg}{ext}',
 	testDir: 'tests/e2e',
