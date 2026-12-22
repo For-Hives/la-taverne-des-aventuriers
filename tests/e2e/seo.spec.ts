@@ -1,6 +1,6 @@
 // Intégration SEO, par requêtes HTTP sur le serveur Next (données figées) : titres, canonical, robots,
 // données structurées, robots.txt et sitemap.xml. Fige le comportement actuel du site.
-import { expect, test } from './outils'
+import { expect, PAGES, test } from './outils'
 
 const SITE = 'https://latavernedesaventuriers.fr'
 const INDEXABLE = 'index, follow'
@@ -96,4 +96,17 @@ test("sitemap.xml : les 11 pages fixes et les 11 événements de l'instantané",
 	expect(adresses).toContain(`${SITE}/plan-du-site`)
 	expect(adresses).toContain(`${SITE}/evenements/soiree-1ans`)
 	expect(adresses.every(a => a.startsWith(SITE))).toBe(true)
+})
+
+test('chaque adresse du sitemap répond 200, et chaque page fixe est ouverte dans le navigateur', async ({
+	request,
+}) => {
+	const plan = await (await request.get('/sitemap.xml')).text()
+	const chemins = [...plan.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname)
+	expect(chemins).toHaveLength(22)
+	for (const chemin of chemins) expect((await request.get(chemin)).status(), chemin).toBe(200)
+	// Les événements partagent un gabarit : deux sont dans PAGES. Toute autre adresse doit y figurer (outils.ts).
+	const fixes = chemins.filter(chemin => !chemin.startsWith('/evenements/'))
+	const couvertes = PAGES.map(([, chemin]) => chemin)
+	expect(fixes.filter(chemin => !couvertes.includes(chemin))).toEqual([])
 })

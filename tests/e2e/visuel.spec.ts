@@ -1,7 +1,8 @@
 // Non-régression visuelle au pixel près : chaque page publique, en bureau et en téléphone, sur les données
 // figées de tests/instantane. Références dans tests/e2e/captures/, produites dans l'image Docker de Playwright
 // (pnpm test:visuel:maj). Un seul pixel d'écart fait échouer le test.
-import { expect, masquerElementsFixes, PAGES, preparerPage, test } from './outils'
+// À lancer à la main (pnpm test:visuel:docker) : ce fichier est ignoré en CI, voir playwright.config.ts.
+import { expect, masquerElementsFixes, PAGES, preparerPage, STYLE_CAPTURE, test } from './outils'
 
 // Au-delà de cette hauteur, capture par tranches : d'un seul tenant, Chromium laisse des tuiles vides
 // sur les très longues pages (/evenements dépasse 60 000 px avec ses 100 événements).
@@ -19,6 +20,7 @@ for (const [nom, chemin, statut] of PAGES) {
 		const reponse = await page.goto(chemin, { waitUntil: 'load' })
 		expect(reponse?.status()).toBe(statut)
 		await preparerPage(page)
+		await page.addStyleTag({ content: STYLE_CAPTURE })
 		// Flou d'arrière-plan (backdrop-filter : badges des battles, dock de la carte, cartes d'événements) : son
 		// rendu varie de quelques pixels d'une exécution à l'autre dans Chromium. Ces zones sont masquées (aplat).
 		await page.evaluate(() => {

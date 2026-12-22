@@ -1,7 +1,17 @@
-// Parcours dans un vrai navigateur, sur les données figées : chaque page répond, la navigation principale
-// (bureau et téléphone) et le pied de page mènent aux bonnes pages, les données arrivent jusqu'à l'écran.
+// Parcours dans un vrai navigateur, sur les données figées : chaque page répond et s'affiche en entier sans erreur, la
+// navigation principale (bureau et téléphone) et le pied de page mènent aux bonnes pages, les données arrivent jusqu'à
+// l'écran. C'est ce contrôle qui autorise Renovate à fusionner seul une mise à jour.
 // Le site n'a aucun formulaire : le contact passe par un lien mailto, la réservation par des liens.
-import { expect, PAGES, test } from './outils'
+import {
+	elementsTransparents,
+	expect,
+	imagesCassees,
+	incidentsInattendus,
+	PAGES,
+	pixelsPeints,
+	preparerPage,
+	test,
+} from './outils'
 
 const MENU = [
 	['Qui Sommes-nous', '/qui-sommes-nous'],
@@ -12,12 +22,45 @@ const MENU = [
 	['Contact', '/contact'],
 ] as const
 
-for (const [nom, chemin, statut] of PAGES) {
-	test(`la page ${nom} répond ${statut} sans erreur JavaScript`, async ({ erreursPage, page }) => {
+for (const [nom, chemin, statut, h1] of PAGES) {
+	test(`la page ${nom} répond ${statut} et s'affiche sans erreur`, async ({ erreursPage, incidents, page }) => {
 		const reponse = await page.goto(chemin)
 		expect(reponse?.status()).toBe(statut)
-		await expect(page.locator('body')).not.toBeEmpty()
+		await preparerPage(page)
+		if (h1) {
+			await expect(page.locator('h1').first()).toBeVisible()
+			await expect(page.locator('h1').first()).toHaveText(h1)
+		} else {
+			// 404 : le menu ramène à l'accueil et le chevalier est dessiné. Il est immobile au repos : on ne teste pas son
+			// animation. Sans le wasm de Rive, le canvas existe mais reste vide.
+			await expect(page.getByRole('link', { name: 'Home' }).filter({ visible: true })).toHaveAttribute('href', '/')
+			await expect(page.locator('canvas')).toBeVisible()
+			await expect.poll(() => pixelsPeints(page.locator('canvas'))).toBeGreaterThan(10_000)
+		}
+		await expect.poll(() => imagesCassees(page), 'images cassées').toEqual([])
+		// Le dock de /carte est transparent tout en haut de la page : on descend un peu pour qu'il apparaisse.
+		await page.evaluate(() => window.scrollTo({ behavior: 'instant', top: 400 }))
+		await expect.poll(() => elementsTransparents(page), 'éléments restés transparents').toEqual([])
+		expect(incidentsInattendus(incidents, page.url(), statut)).toEqual([])
 		expect(erreursPage).toEqual([])
+	})
+}
+
+// Casse franche de la mise en forme (Tailwind, polices), que ni le statut ni les textes ne montrent.
+for (const chemin of ['/', '/carte', '/battle/cocktails']) {
+	test(`mise en forme de ${chemin} : barre de navigation fixe et police Cardinal`, async ({ page }) => {
+		await page.goto(chemin)
+		const barre = page.locator('nav').filter({ visible: true })
+		await expect(barre).toHaveCSS('position', 'fixed')
+		await expect(barre.locator('> div').first()).toHaveCSS('background-color', 'rgb(255, 252, 238)')
+		await expect
+			.poll(() =>
+				page.evaluate(() =>
+					// Nom exact choisi par next/font (« Cardinal »), à côté de sa police de repli (« Cardinal Fallback »).
+					[...document.fonts].filter(f => /cardinal/i.test(f.family) && !/fallback/i.test(f.family)).map(f => f.status)
+				)
+			)
+			.toContain('loaded')
 	})
 }
 
@@ -69,6 +112,20 @@ test('carte : les bières et les vins arrivent par action serveur', async ({ pag
 	await expect(page.getByRole('heading', { name: 'Bières et Vins' })).toBeVisible()
 	// La liste se remplit côté client après le chargement, depuis l'instantané (première bière enregistrée).
 	await expect(page.locator('#beer-wine').getByText('La Moustache (Brasserie du Bouffay) 4.5%')).toBeVisible()
+})
+
+test('carte : le dock mène à la section « Planches »', async ({ page }) => {
+	await page.goto('/carte')
+	// Images chargées avant le clic. Sinon elles se chargent pendant le défilement, agrandissent la page, et le premier
+	// clic s'arrête trop haut : défaut connu du site, que ce test ne couvre pas.
+	await preparerPage(page)
+	await page.evaluate(() => window.scrollTo({ behavior: 'instant', top: 400 }))
+	const positionPlanches = () =>
+		page.locator('#planches').evaluate(e => e.getBoundingClientRect().top / window.innerHeight)
+	expect(await positionPlanches()).toBeGreaterThan(1)
+	await page.getByRole('link', { exact: true, name: 'Planches' }).click()
+	await expect.poll(positionPlanches).toBeLessThan(1)
+	expect(await positionPlanches()).toBeGreaterThanOrEqual(0)
 })
 
 test('battles : on passe des cocktails aux mocktails et retour', async ({ page }) => {

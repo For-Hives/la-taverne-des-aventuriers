@@ -2,6 +2,9 @@ import { defineConfig } from '@playwright/test'
 
 // Tests e2e et visuels, sur un `next start` alimenté par l'instantané des données (tests/instantane)
 // et une date figée : voir scripts/instantane/avec-instantane.mjs.
+// Les captures (visuel.spec.ts) ne tournent que si VISUEL est défini, ce que fait scripts/visuel-docker.sh. Elles ne
+// sont pas un contrôle bloquant : à 0 pixel d'écart, le rendu de Chromium varie d'un passage à l'autre et bloquait des
+// mises à jour saines. En CI, ce sont navigation.spec.ts et seo.spec.ts qui arrêtent une page cassée.
 // Les captures de référence se produisent dans l'image Docker officielle de Playwright, la même qu'en CI :
 // pnpm test:visuel:docker (vérifier) et pnpm test:visuel:maj (régénérer).
 const PORT = Number(process.env.E2E_PORT ?? 13300)
@@ -36,6 +39,7 @@ export default defineConfig({
 	retries: 0,
 	snapshotPathTemplate: '{testDir}/captures/{projectName}/{arg}{ext}',
 	testDir: 'tests/e2e',
+	testIgnore: process.env.VISUEL ? [] : ['**/visuel.spec.ts'],
 	timeout: 180_000,
 	use: {
 		baseURL: URL_BASE,

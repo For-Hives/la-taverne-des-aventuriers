@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Tests e2e et visuels dans l'image Docker officielle de Playwright, celle de la CI : seules les captures
 # produites ici font référence (polices, rendu et optimisation d'images identiques).
+# VISUEL=1 ajoute les captures (visuel.spec.ts), que la CI ne lance pas : voir playwright.config.ts.
 # Usage : scripts/visuel-docker.sh [arguments de playwright test]
 #   pnpm test:visuel:docker            vérifier
 #   pnpm test:visuel:maj               régénérer les captures de référence (tests/e2e/captures)
@@ -11,7 +12,7 @@ VERSION=$(node -p "require('./package.json').devDependencies['@playwright/test']
 IMAGE="mcr.microsoft.com/playwright:v${VERSION}-noble"
 PNPM="npx -y pnpm@12"
 docker run --rm --init --ipc=host \
-	-e CI=1 -e HOTE="$(id -u):$(id -g)" \
+	-e CI=1 -e VISUEL=1 -e HOTE="$(id -u):$(id -g)" \
 	-v "$PWD":/app -v taverne-e2e-node-modules:/app/node_modules -v taverne-e2e-next:/app/.next -v taverne-e2e-pnpm-store:/app/.pnpm-store \
 	-w /app "$IMAGE" bash -c '
 		set -e

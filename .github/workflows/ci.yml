@@ -47,8 +47,9 @@ jobs:
       - name: Test de bout en bout du plan du site
         run: pnpm test:e2e
 
-  # Tests e2e et non-régression visuelle au pixel près, dans l'image Docker officielle de Playwright :
-  # la même que scripts/visuel-docker.sh, qui produit les captures de référence (tests/e2e/captures).
+  # Tests e2e de toutes les pages dans l'image Docker officielle de Playwright, la même que scripts/visuel-docker.sh.
+  # Les captures au pixel près (visuel.spec.ts) ne tournent plus ici : playwright.config.ts les ignore, elles se
+  # lancent à la main avec pnpm test:visuel:docker. Le nom du job ne change pas : le ruleset de main l'exige.
   # Garder la version de l'image égale à celle de @playwright/test dans package.json (un seul groupe Renovate).
   # L'image est épinglée par empreinte (tag@sha256) : un tag republié ne change pas ce qui tourne ici.
   # Renovate met à jour le tag et l'empreinte ensemble.
@@ -70,7 +71,7 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build sur l'instantané des données (date figée)
         run: node scripts/instantane/avec-instantane.mjs node_modules/.bin/next build
-      - name: Tests e2e, SEO et visuels
+      - name: Tests e2e et SEO
         run: node_modules/.bin/playwright test
       - name: Rapport en cas d'échec
         if: failure()

@@ -1,6 +1,6 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"description": "Mises à jour automatiques : chaque PR Renovate fusionne seule quand les checks verifier et e2e-visuel sont verts, sauf les montées majeures (étiquette major), les mineures d'un paquet en 0.x et les remplacements de paquet, qui attendent une fusion à la main. Le ruleset de main exige ces deux checks ; une mise à jour qui change l'écran fait échouer e2e-visuel (captures au pixel près) et la PR reste ouverte. Un correctif de sécurité connu (alerte GitHub ou OSV) n'attend ni le délai de 3 jours ni la plage horaire.",
+	"description": "Mises à jour automatiques : chaque PR Renovate fusionne seule quand les checks verifier et e2e-visuel sont verts, sauf les montées majeures (étiquette major), les mineures d'un paquet en 0.x et les remplacements de paquet, qui attendent une fusion à la main. Le ruleset de main exige ces deux checks ; e2e-visuel ouvre chaque page en bureau et en téléphone, et une page cassée (statut, erreur JavaScript, image absente, mise en forme perdue) laisse la PR ouverte. Un changement d'aspect discret (couleur, espacement) n'est pas arrêté : les captures au pixel près se lancent à la main (pnpm test:visuel:docker). Un correctif de sécurité connu (alerte GitHub ou OSV) n'attend ni le délai de 3 jours ni la plage horaire.",
 	"extends": ["config:recommended", ":dependencyDashboard", ":semanticCommits"],
 	"timezone": "Europe/Paris",
 	"schedule": ["* 0-6 * * *"],
