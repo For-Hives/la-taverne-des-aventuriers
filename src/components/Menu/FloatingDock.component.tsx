@@ -12,6 +12,29 @@ interface DockItemProps {
 	isActive?: boolean
 }
 
+const GESTES = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const
+let suivi: AbortController | undefined
+
+/**
+ * Défile jusqu'à la section et la suit : les images chargées en route agrandissent les sections du dessus, et la cible
+ * descend. Le suivi s'arrête au premier geste du visiteur, au clic suivant, ou après 10 secondes.
+ */
+function allerA(section: HTMLElement) {
+	suivi?.abort()
+	const controleur = new AbortController()
+	suivi = controleur
+	const defiler = () => section.scrollIntoView({ behavior: 'smooth' })
+	const observateur = new ResizeObserver(defiler)
+	controleur.signal.addEventListener('abort', () => observateur.disconnect())
+	for (const geste of GESTES) {
+		window.addEventListener(geste, () => controleur.abort(), { passive: true, signal: controleur.signal })
+	}
+	setTimeout(() => controleur.abort(), 10_000)
+	defiler()
+	// Le parent des sections : c'est lui qui grandit (le conteneur de la page a une hauteur fixe, h-screen).
+	if (section.parentElement) observateur.observe(section.parentElement)
+}
+
 const FloatingDockItem = ({ href, icon, isActive, title }: DockItemProps) => {
 	return (
 		<Link
@@ -27,7 +50,7 @@ const FloatingDockItem = ({ href, icon, isActive, title }: DockItemProps) => {
 					e.preventDefault()
 					const element = document.getElementById(href.substring(1))
 					if (element) {
-						element.scrollIntoView({ behavior: 'smooth' })
+						allerA(element)
 					}
 				}
 			}}
