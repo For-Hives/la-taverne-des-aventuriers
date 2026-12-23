@@ -72,7 +72,6 @@ La Taverne des Aventuriers is a unique board game bar in Nantes offering an imme
 
 - **[Biome](https://biomejs.dev/)** - Fast linter and formatter (ESLint + Prettier replacement)
 - **[pnpm](https://pnpm.io/)** - Efficient package manager
-- **[Zustand](https://zustand-demo.pmnd.rs/)** - Lightweight state management
 
 ## 📦 Installation
 
