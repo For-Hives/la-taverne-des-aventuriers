@@ -116,8 +116,7 @@ test('carte : les bières et les vins arrivent par action serveur', async ({ pag
 
 test('carte : le dock mène à la section « Planches »', async ({ page }) => {
 	await page.goto('/carte')
-	// Images chargées avant le clic. Sinon elles se chargent pendant le défilement, agrandissent la page, et le premier
-	// clic s'arrête trop haut : défaut connu du site, que ce test ne couvre pas.
+	// Images chargées avant le clic ; le test suivant couvre un clic pendant leur chargement.
 	await preparerPage(page)
 	await page.evaluate(() => window.scrollTo({ behavior: 'instant', top: 400 }))
 	const positionPlanches = () =>
@@ -126,6 +125,31 @@ test('carte : le dock mène à la section « Planches »', async ({ page }) => {
 	await page.getByRole('link', { exact: true, name: 'Planches' }).click()
 	await expect.poll(positionPlanches).toBeLessThan(1)
 	expect(await positionPlanches()).toBeGreaterThanOrEqual(0)
+})
+
+test('carte : le premier clic du dock atteint « Planches » même si les images arrivent en route', async ({ page }) => {
+	// Les images (lazy) arrivent pendant le défilement et agrandissent les sections au-dessus de la cible.
+	await page.route('**/_next/image?*', async route => {
+		await new Promise(r => setTimeout(r, 150))
+		await route.fallback()
+	})
+	await page.goto('/carte')
+	await expect(page.locator('.loader-wrapper')).toHaveCSS('opacity', '0')
+	await page.evaluate(() => window.scrollTo({ behavior: 'instant', top: 400 }))
+	await page.getByRole('link', { exact: true, name: 'Planches' }).click()
+	// Position de la section une fois la page immobile pendant une seconde.
+	const arret = await page.locator('#planches').evaluate(async section => {
+		let position = Number.NaN
+		for (let immobile = 0; immobile < 10; ) {
+			await new Promise(r => setTimeout(r, 100))
+			const haut = Math.round(section.getBoundingClientRect().top)
+			immobile = haut === position ? immobile + 1 : 0
+			position = haut
+		}
+		return position
+	})
+	// scroll-mt-32 : 128 px sous le haut de la fenêtre.
+	expect(Math.abs(arret - 128)).toBeLessThanOrEqual(2)
 })
 
 test('battles : on passe des cocktails aux mocktails et retour', async ({ page }) => {
