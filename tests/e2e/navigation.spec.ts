@@ -134,7 +134,8 @@ test('carte : le premier clic du dock atteint « Planches » même si les images
 		await route.fallback()
 	})
 	await page.goto('/carte')
-	await expect(page.locator('.loader-wrapper')).toHaveCSS('opacity', '0')
+	// Liste remplie côté client : la page est hydratée, le clic passe bien par le dock.
+	await expect(page.locator('#beer-wine').getByText('La Moustache (Brasserie du Bouffay) 4.5%')).toBeVisible()
 	await page.evaluate(() => window.scrollTo({ behavior: 'instant', top: 400 }))
 	await page.getByRole('link', { exact: true, name: 'Planches' }).click()
 	// Position de la section une fois la page immobile pendant une seconde.
