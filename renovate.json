@@ -1,13 +1,13 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"description": "Mises à jour automatiques : chaque PR Renovate fusionne seule quand les checks verifier et e2e-visuel sont verts, sauf les montées majeures (étiquette major), les mineures d'un paquet en 0.x et les remplacements de paquet, qui attendent une fusion à la main. Le ruleset de main exige ces deux checks ; e2e-visuel ouvre chaque page en bureau et en téléphone, et une page cassée (statut, erreur JavaScript, image absente, mise en forme perdue) ou qui change à l'écran (captures au pixel près) laisse la PR ouverte. Seule la capture de /evenements, instable, n'est pas comparée en CI : elle se lance à la main (pnpm test:visuel:docker). Un correctif de sécurité connu (alerte GitHub ou OSV) n'attend ni le délai de 3 jours ni la plage horaire.",
+	"description": "Mises à jour automatiques : chaque PR Renovate fusionne seule quand les checks verifier et e2e-visuel sont verts, sauf les montées majeures (étiquette major), les mineures d'un paquet en 0.x et les remplacements de paquet, qui attendent une fusion à la main. Le ruleset de main exige ces deux checks ; e2e-visuel ouvre chaque page en bureau et en téléphone, et une page cassée (statut, erreur JavaScript, image absente, mise en forme perdue) ou qui change à l'écran (captures au pixel près) laisse la PR ouverte. Seule la capture de /evenements, instable, n'est pas comparée en CI : elle se lance à la main (pnpm test:visuel:docker). Un correctif de sécurité connu (alerte GitHub ou OSV) n'attend ni le délai d'un jour ni la plage horaire.",
 	"extends": ["config:recommended", ":dependencyDashboard", ":semanticCommits"],
 	"timezone": "Europe/Paris",
 	"schedule": ["* 0-6 * * *"],
 	"prHourlyLimit": 4,
 	"prConcurrentLimit": 10,
 	"rangeStrategy": "bump",
-	"minimumReleaseAge": "3 days",
+	"minimumReleaseAge": "1 day",
 	"internalChecksFilter": "strict",
 	"osvVulnerabilityAlerts": true,
 	"vulnerabilityAlerts": {
@@ -20,8 +20,13 @@
 	"platformAutomerge": true,
 	"lockFileMaintenance": {
 		"enabled": true,
+		"minimumReleaseAge": "1 day",
+		"minimumReleaseAgeBehaviour": "timestamp-optional",
 		"automerge": true,
 		"schedule": ["* 0-6 * * 1"]
+	},
+	"toolSettings": {
+		"minimumReleaseAgeExcludeSecurityUpdates": true
 	},
 	"packageRules": [
 		{
@@ -66,15 +71,10 @@
 			"groupName": "playwright"
 		},
 		{
-			"description": "Image Docker de Playwright : pas de délai d'attente. Le registre mcr.microsoft.com ne donne pas la date de publication des tags ; avec le délai de 3 jours en mode strict, Renovate gardait donc l'image en attente pour toujours et ouvrait la PR Playwright avec les deux paquets seuls (e2e-visuel en échec, navigateur introuvable dans l'ancienne image). Les deux paquets npm du groupe gardent leurs 3 jours.",
+			"description": "Image Docker de Playwright : pas de délai d'attente. Le registre mcr.microsoft.com ne donne pas la date de publication des tags ; avec le délai en mode strict, Renovate gardait donc l'image en attente pour toujours et ouvrait la PR Playwright avec les deux paquets seuls (e2e-visuel en échec, navigateur introuvable dans l'ancienne image). Les deux paquets npm du groupe gardent leur délai d'un jour.",
 			"matchDatasources": ["docker"],
 			"matchPackageNames": ["mcr.microsoft.com/playwright"],
 			"minimumReleaseAge": null
-		},
-		{
-			"description": "Node, ses types et pnpm : 14 jours d'attente, car l'image de build de prod (Railpack, mise) refuse les versions de moins de 14 jours.",
-			"matchPackageNames": ["node", "@types/node", "pnpm"],
-			"minimumReleaseAge": "14 days"
 		},
 		{
 			"description": "Node et ses types montent ensemble, versions paires (LTS) seulement.",
@@ -97,6 +97,11 @@
 		{
 			"description": "Remplacement d'un paquet par un autre (preset replacements de config:recommended) : jamais fusionné seul.",
 			"matchUpdateTypes": ["replacement"],
+			"automerge": false
+		},
+		{
+			"description": "Faille sans version corrigée connue : PR immédiate, relue par une personne.",
+			"matchJsonata": ["isVulnerabilityAlert = true and $substring(allowedVersions, 0, 2) = \"> \""],
 			"automerge": false
 		},
 		{
