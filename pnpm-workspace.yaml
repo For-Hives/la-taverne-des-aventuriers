@@ -1,4 +1,10 @@
+# Délai avant d'installer une version publiée, en minutes : 1440 = 1 jour, dépendances indirectes
+# comprises. Next et ses paquets, publiés ensemble, y échappent pour qu'un correctif de sécurité passe
+# tout de suite : les garder en version exacte dans package.json.
 minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - next
+  - '@next/*'
 
 overrides:
   baseline-browser-mapping: 2.11.45
