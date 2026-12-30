@@ -1,7 +1,27 @@
+import type { Page } from '@playwright/test'
 import { expect, test } from '../outils'
 
-test('on passe d’une page à l’autre sans perdre la carte', async ({ page, viewport }) => {
+/** Les machines de test n'ont pas de carte graphique : on y force la carte animée, là où c'est elle qu'on vérifie. */
+const forcerLaCarte = (page: Page) =>
+	page.addInitScript(() => {
+		const vrai = WebGL2RenderingContext.prototype.getParameter
+		WebGL2RenderingContext.prototype.getParameter = function (nom) {
+			// 0x9246 : UNMASKED_RENDERER_WEBGL
+			return nom === 0x92_46 ? 'Carte graphique des tests' : vrai.call(this, nom)
+		}
+	})
+
+test('sans carte graphique, le dessin fixe tout de suite, et pas de 3D à télécharger', async ({ page }) => {
 	await page.goto('/')
+	await expect(page.locator('html')).toHaveAttribute('data-carte', 'fixe')
+	expect(await page.locator('canvas').first().getAttribute('data-engine')).toBeNull()
+	await expect(page.locator('h1')).toBeVisible()
+})
+
+test('on passe d’une page à l’autre sans perdre la carte', async ({ page, viewport }) => {
+	await forcerLaCarte(page)
+	await page.goto('/')
+	await expect(page.locator('html')).toHaveAttribute('data-carte', 'pret')
 	const toile = page.locator('canvas').first()
 	await expect(toile).toBeAttached()
 	await toile.evaluate(c => c.setAttribute('data-temoin', '1'))

@@ -50,6 +50,13 @@ const releverZones = (selecteur: string): Zone[] =>
 	// le plan du menu n'est pas posé sur la carte
 	[...document.querySelectorAll<HTMLElement>(selecteur)].filter(b => !b.closest('dialog')).map(situerBloc)
 
+/** Les moteurs qui dessinent la 3D avec le seul processeur : Chrome, Linux, puis Windows sans pilote. */
+const auProcesseur = (gl: WebGL2RenderingContext) => {
+	const infos = gl.getExtension('WEBGL_debug_renderer_info')
+	const nom = gl.getParameter(infos ? infos.UNMASKED_RENDERER_WEBGL : gl.RENDERER)
+	return /swiftshader|llvmpipe|softpipe|basic render/i.test(String(nom))
+}
+
 /**
  * La carte dessinée, derrière toutes les pages : elle reste en place d'une page à l'autre et glisse jusqu'au lieu de la
  * suivante. Décorative : textes, titres et liens sont dans le HTML et s'affichent sans l'attendre. Sans WebGL ou avec
@@ -78,6 +85,10 @@ export default function CarteVivante() {
 		const nettoyer: (() => void)[] = []
 
 		const lancer = async () => {
+			// Sans carte graphique, la page et l'aperçu de l'admin rameraient : l'image fixe, tout de suite, et three.js n'est
+			// même pas téléchargé. Il reprend sinon ce même contexte, d'où les mêmes réglages.
+			const gl = toile.getContext('webgl2', { antialias: false, failIfMajorPerformanceCaveat: true })
+			if (!gl || auProcesseur(gl)) throw new Error('Pas de carte graphique')
 			const { Carte } = await import('./carte')
 			if (annule) return
 			let figee = false

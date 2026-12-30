@@ -45,8 +45,11 @@ export async function derouler(page: Page) {
 		scrollTo(0, 0)
 	})
 }
-/** « 2027-03-12 », dans n jours. */
-export const dans = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10)
+/** « 2027-03-12 », dans n jours, au calendrier de Nantes : après minuit, l'heure universelle est encore à la veille. */
+export const dans = (n: number) => {
+	const ici = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' })
+	return new Date(Date.parse(`${ici}T12:00:00Z`) + n * 864e5).toISOString().slice(0, 10)
+}
 
 const estMardi = (jour: string) => new Date(`${jour}T12:00:00Z`).getUTCDay() === 2
 /** Pareil, un jour où la taverne ouvre : le mardi, l'admin demanderait si c'est voulu. */

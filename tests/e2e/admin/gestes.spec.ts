@@ -612,8 +612,12 @@ test('une photo trop lourde est refusée en français', async ({ page }) => {
 
 test('ouvert sans heures, ou jusqu’à midi : ça ne part pas en ligne', async ({ page }) => {
 	await page.goto('/admin/globals/pratique')
+	// l'admin relit le formulaire un quart de seconde après la case ; cliquer avant, aucune main n'y arrive
+	const relu = page.waitForResponse(r => r.request().method() === 'POST' && r.url().endsWith('/admin/globals/pratique'))
 	await page.locator('#field-horaires__mardi__ouvert').check()
+	await relu
 	await page.locator('#action-save').click()
+	await expect(page.locator('.payload-toast-container')).toContainText(/heure|corriger|incorrect|invalide/i)
 	await expect(page.locator('main form')).toContainText('À quelle heure ouvrez-vous ?')
 	await expect(page.locator('.payload-toast-container')).not.toContainText('Le site est à jour')
 	const site = await surLeSite(page, '/contact')
