@@ -1,8 +1,15 @@
+# Ce que la construction ne doit pas lire : ce qu'elle refait, l'historique git, les images et les réglages locaux.
+# Aucun secret d'ici n'atteint donc l'image.
 node_modules
 .next
 .git
-dist
-.pnpm-store
-tests
+.github
+.env
+.env.*
+!.env.example
+medias
+assets-dev
 test-results
 playwright-report
+.pnpm-store
+.vscode

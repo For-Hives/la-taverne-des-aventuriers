@@ -1,0 +1,1868 @@
+/* biome-ignore-all lint/style/noDescendingSpecificity: chaque bloc habille une partie de l'admin, ces éléments ne se croisent jamais */
+// L'admin dans les habits du site : son papier, son encre, son rouge, sa lettre de titre (src/components/admin/Marque.tsx).
+// Rien n'est dans un « layer » : ces règles passent donc devant celles de Payload, qui y sont toutes.
+
+html[data-theme="light"] {
+	--papier: #f1e4cd;
+	--feuille: #fbf5e8;
+	--encre: #43200f;
+	--rouge: #8d2026;
+	--vert: #4d6b2f;
+
+	--theme-elevation-0: #fbf5e8;
+	--theme-elevation-50: #f6ecd9;
+	--theme-elevation-100: #eddfc5;
+	--theme-elevation-150: #dfcdad;
+	--theme-elevation-200: #d2bd99;
+	--theme-elevation-250: #c4ac86;
+	--theme-elevation-300: #b49a73;
+	--theme-elevation-350: #a28661;
+	--theme-elevation-400: #8f7350;
+	--theme-elevation-450: #806445;
+	--theme-elevation-500: #73573a;
+	--theme-elevation-550: #664b30;
+	--theme-elevation-600: #5a3f27;
+	--theme-elevation-650: #50351f;
+	--theme-elevation-700: #472d19;
+	--theme-elevation-750: #402715;
+	--theme-elevation-800: #392211;
+	--theme-elevation-850: #311c0d;
+	--theme-elevation-900: #29170a;
+	--theme-elevation-950: #211207;
+	--theme-elevation-1000: #190d05;
+
+	--theme-bg: var(--papier);
+	--theme-input-bg: var(--feuille);
+	--theme-text: var(--encre);
+	--theme-border-color: var(--theme-elevation-150);
+	--font-body: var(--f-texte), system-ui, sans-serif;
+	--font-serif: var(--f-texte), system-ui, sans-serif;
+	--style-radius-s: 5px;
+	--style-radius-m: 7px;
+	--style-radius-l: 10px;
+	--accessibility-outline: 2px solid var(--rouge);
+	background: var(--papier) url("/assets/v2/papier.webp") center / 900px;
+	font-size: 14px;
+}
+.template-default,
+.template-minimal,
+.nav {
+	background: transparent;
+}
+
+::selection {
+	background: var(--rouge);
+	color: var(--feuille);
+}
+
+// ── titres ──
+.doc-header__title,
+.list-header__title,
+.template-default h1,
+.lt-accueil h2,
+.lt-boite h2,
+.group-field__header h3,
+.array-field__header h3 {
+	font-family: var(--f-titre), serif;
+	font-weight: 400;
+	letter-spacing: 0;
+	color: var(--encre);
+}
+.doc-header__title,
+.list-header__title {
+	font-size: 40px;
+	line-height: 1.1;
+	padding-bottom: 0.1em;
+}
+.group-field__header h3,
+.array-field__header h3,
+.array-field__title {
+	font-size: 22px !important;
+	line-height: 1.2;
+}
+.doc-header {
+	padding-top: 10px;
+	padding-bottom: 14px;
+	margin-top: 0;
+	margin-bottom: 0;
+}
+.global-edit > .doc-header + *,
+.doc-header .custom-description,
+.doc-header + .view-description {
+	margin-top: 0;
+}
+
+// ── boutons : l’encre, puis le rouge sous la main ──
+.btn--style-primary {
+	--bg-color: var(--encre);
+	--color: var(--papier);
+	--hover-bg: var(--rouge);
+	--hover-color: #fff;
+	border-radius: 5px;
+}
+.btn--style-primary.btn--disabled {
+	--bg-color: var(--theme-elevation-150);
+	--color: var(--theme-elevation-500);
+	--hover-bg: var(--theme-elevation-150);
+	--hover-color: var(--theme-elevation-500);
+}
+.btn--style-secondary {
+	border-radius: 5px;
+}
+// ce qui met en ligne est le geste important de la page
+.doc-controls .form-submit .btn--style-primary:not(.btn--disabled) {
+	--bg-color: var(--rouge);
+	--hover-bg: var(--encre);
+	min-height: 38px;
+	padding-inline: 18px;
+	font-size: 15px;
+	font-weight: 700;
+}
+
+// ── champs ──
+.field-type .field-label,
+.field-label {
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--encre);
+}
+.field-description {
+	max-width: 62ch;
+	font-size: 13px;
+	line-height: 1.45;
+	color: var(--theme-elevation-500);
+}
+.field-type input[type="text"],
+.field-type input[type="email"],
+.field-type input[type="number"],
+.field-type input[type="password"],
+.field-type textarea,
+.field-type .textarea-outer,
+.react-datepicker-wrapper input {
+	font-size: 15.5px;
+	box-shadow: none;
+}
+.field-type textarea {
+	line-height: 1.5;
+}
+
+// ── la page à côté de ses champs : un peu plus de place pour écrire ──
+@media (min-width: 1025px) {
+	.live-preview-window {
+		width: 54%;
+	}
+}
+// sur un téléphone : les champs d’abord, la page dessous
+@media (max-width: 1024px) {
+	.collection-edit__main-wrapper,
+	.global-edit__main-wrapper {
+		flex-direction: column;
+	}
+	.global-edit__main--is-live-previewing {
+		width: 100%;
+	}
+	.doc-controls .live-preview-toggler {
+		display: none;
+	}
+	// la page prend tout l'écran quand on la demande ; la barre du bas reste
+	.live-preview-window {
+		display: none;
+	}
+	.lt-apercu-ouvert .live-preview-window {
+		position: fixed;
+		inset: 0 0 auto;
+		z-index: 6;
+		display: block;
+		width: 100%;
+		height: calc(100dvh - 69px - env(safe-area-inset-bottom));
+		background: var(--theme-bg);
+	}
+	.lt-apercu-ouvert :is(.app-header, .doc-header) {
+		visibility: hidden;
+	}
+	.lt-apercu-ouvert body {
+		overflow: hidden;
+	}
+}
+// la page s'affiche à la taille de son cadre, sans réglage à comprendre
+.live-preview-toolbar {
+	display: none;
+}
+
+// ── une partie de page ──
+.render-fields > .collapsible-field {
+	margin-top: 0 !important;
+	margin-bottom: 10px !important;
+}
+.collapsible-field > .collapsible,
+.blocks-field__row,
+.array-field__row {
+	border-color: var(--theme-elevation-150);
+}
+.collapsible-field > .collapsible > .collapsible__toggle-wrap {
+	background: var(--feuille);
+}
+.collapsible-field > .collapsible > .collapsible__toggle-wrap:hover {
+	background: #fff;
+}
+.lt-partie {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 2px 14px;
+	padding: 7px 0;
+	text-align: left;
+}
+.lt-partie b {
+	font-family: var(--f-titre), serif;
+	font-size: 25px;
+	font-weight: 400;
+	line-height: 1.1;
+	letter-spacing: -0.012em;
+	color: var(--encre);
+}
+.lt-partie span {
+	font-size: 13.5px;
+	color: var(--theme-elevation-500);
+}
+
+// ── une ligne de liste ──
+.lt-ligne {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+	text-align: left;
+}
+.lt-ligne b {
+	flex: none;
+	max-width: 100%;
+	overflow: hidden;
+	font-size: 15px;
+	font-weight: 500;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--encre);
+}
+.lt-ligne > span:not(.lt-ligne-image) {
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	font-size: 13.5px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--theme-elevation-500);
+}
+.lt-ligne-image {
+	flex: none;
+	width: 40px;
+	height: 48px;
+	border-radius: 5px;
+	object-fit: cover;
+	object-position: 50% 25%;
+	background: var(--theme-elevation-100);
+}
+// un nom trop long est coupé, il ne pousse jamais les boutons
+.collapsible__header-wrap,
+.collapsible__header-wrap > *,
+.array-field__row-header,
+.blocks-field__block-header {
+	min-width: 0;
+	overflow: hidden;
+}
+
+// le titre d’une liste est un titre, pas un champ
+h3 .field-label {
+	font: inherit !important;
+	letter-spacing: inherit;
+}
+.payload-toast-item {
+	font-family: var(--font-body);
+}
+// un lien prend toute la ligne : pas de filet dessous
+.array-field__row .group-field {
+	margin-bottom: 0;
+	padding-bottom: 0;
+	border-bottom: 0;
+}
+// un calendrier ouvert passe devant l’en-tête de la fiche ; sinon ses jours s’y cachent, et le doigt touche autre chose
+form:has(.react-datepicker-popper) :is(.doc-controls, .doc-controls__wrapper, .doc-controls__controls-wrapper) {
+	z-index: auto;
+}
+// son voile flou passerait alors devant ses propres boutons
+form:has(.react-datepicker-popper) .doc-controls {
+	background: var(--theme-bg);
+	&::before,
+	&::after {
+		display: none;
+	}
+}
+// à l’étroit à côté de l’aperçu, un lien garde toute la ligne (sans « container » : le calendrier passerait dessous)
+.row .row__fields:has(> .lt-lien) > * {
+	flex: 1 1 300px !important;
+}
+
+// ── où mène un lien ──
+.lt-lien-ligne {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+.lt-lien-ligne select,
+.lt-lien-ligne input {
+	height: 40px;
+	padding: 0 14px;
+	border: 1px solid var(--theme-elevation-150);
+	border-radius: var(--style-radius-s);
+	font: inherit;
+	font-size: 15.5px;
+	color: var(--encre);
+	background-color: var(--feuille);
+}
+.lt-lien-ligne select {
+	flex: 1 0 170px;
+	max-width: 240px;
+	padding-right: 34px;
+	appearance: none;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2343200f' stroke-width='1.5'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 13px center;
+}
+.lt-lien-ligne input {
+	flex: 3 1 200px;
+	min-width: 0;
+}
+.lt-lien-ligne a {
+	flex: none;
+	font-size: 13.5px;
+}
+.lt-lien.error :is(select, input) {
+	border-color: var(--theme-error-500);
+}
+
+// ── listes ──
+.collection-list--medias .thumbnail {
+	width: 62px;
+	height: 76px;
+	border-radius: 6px;
+}
+
+// ── le menu ──
+.nav__wrap {
+	display: flex;
+	flex-direction: column;
+}
+.nav-group {
+	order: 4;
+}
+.lt-nav {
+	order: 0;
+}
+.nav__controls {
+	order: 9;
+	margin-top: auto;
+}
+.nav__link {
+	font-size: 15px;
+}
+
+// ── connexion ──
+.lt-logo {
+	display: grid;
+	justify-items: center;
+	gap: 6px;
+	font-family: var(--f-titre), serif;
+	font-size: 52px;
+	line-height: 1;
+	text-align: center;
+	color: var(--encre);
+}
+.lt-logo i {
+	font-style: normal;
+	color: var(--rouge);
+}
+.lt-logo small {
+	font-family: var(--f-texte), sans-serif;
+	font-size: 17px;
+}
+.step-nav__home,
+.step-nav__home > * {
+	width: auto;
+	height: auto;
+}
+.lt-icone {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 15px;
+	font-weight: 700;
+	white-space: nowrap;
+	color: var(--encre);
+}
+.lt-icone img {
+	width: 40px;
+	height: 28px;
+	object-fit: contain;
+}
+// aucun e-mail ne part encore d'ici : un lien qui ne mène à rien est pire que pas de lien
+.login__form > a[href$="/forgot"] {
+	display: none;
+}
+
+// ── le menu : les écrans du jour d'abord ──
+.lt-nav {
+	display: grid;
+	gap: 2px;
+	margin-bottom: 18px;
+}
+.lt-nav a {
+	padding: 9px 12px;
+	border-radius: var(--style-radius-s);
+	font-size: 16px;
+	font-weight: 700;
+	text-decoration: none;
+	color: var(--encre);
+}
+.lt-nav a:hover {
+	background: var(--theme-elevation-100);
+}
+.lt-nav a[aria-current] {
+	color: var(--feuille);
+	background: var(--encre);
+}
+.lt-voir {
+	order: 8;
+	margin-top: 18px;
+	font-size: 15px;
+}
+
+// ── nos boutons ──
+.lt-bouton {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	padding: 0 20px;
+	border: 1.5px solid var(--encre);
+	border-radius: 5px;
+	font:
+		700 16px / 1.1 var(--f-texte),
+		sans-serif;
+	text-decoration: none;
+	color: var(--encre);
+	background: transparent;
+	cursor: pointer;
+	transition:
+		background 0.18s,
+		color 0.18s;
+}
+.lt-bouton:hover {
+	color: var(--feuille);
+	background: var(--encre);
+}
+.lt-bouton--plein {
+	color: var(--feuille);
+	background: var(--rouge);
+	border-color: var(--rouge);
+}
+.lt-bouton--plein:hover {
+	background: var(--encre);
+	border-color: var(--encre);
+}
+.lt-bouton--petit {
+	min-height: 38px;
+	padding: 0 15px;
+	font-size: 15px;
+}
+.lt-bouton:disabled {
+	opacity: 0.45;
+	pointer-events: none;
+}
+.lt-discret {
+	min-height: 38px;
+	padding: 0 4px;
+	border: 0;
+	font:
+		500 15px / 1.2 var(--f-texte),
+		sans-serif;
+	text-align: left;
+	text-decoration: underline;
+	text-decoration-color: var(--theme-elevation-300);
+	text-underline-offset: 4px;
+	color: var(--theme-elevation-600);
+	background: none;
+	cursor: pointer;
+}
+.lt-discret:hover {
+	color: var(--rouge);
+	text-decoration-color: currentcolor;
+}
+.lt-erreur {
+	margin: 0;
+	font-weight: 700;
+	color: var(--rouge);
+}
+.lt-ok {
+	margin: 0;
+	min-height: 1.4em;
+	color: var(--vert);
+}
+
+// ── l'accueil et la carte : nos écrans ──
+.lt-accueil {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 58px;
+	padding-top: 26px;
+	padding-bottom: 90px;
+	font-size: 16.5px;
+	line-height: 1.45;
+}
+.lt-accueil ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.lt-accueil p {
+	margin: 0;
+}
+.lt-accueil small {
+	font-size: 14.5px;
+	color: var(--theme-elevation-550);
+}
+.lt-accueil input:is([type="text"], [type="search"], [type="date"], [type="file"]),
+.lt-boite :is(input:not([type="radio"]), textarea),
+.lt-refaire input {
+	min-height: 44px;
+	padding: 0 13px;
+	border: 1.5px solid var(--theme-elevation-250);
+	border-radius: 5px;
+	font:
+		400 17px / 1.3 var(--f-texte),
+		sans-serif;
+	color: var(--encre);
+	background: var(--feuille);
+}
+.lt-accueil input::placeholder,
+.lt-boite ::placeholder {
+	color: var(--theme-elevation-450);
+}
+.lt-accueil :is(a, button, input):focus-visible,
+.lt-boite :is(button, input, textarea):focus-visible {
+	outline: 2.5px solid var(--rouge);
+	outline-offset: 2px;
+}
+.lt-accueil section > header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 2px 20px;
+	margin-bottom: 18px;
+}
+.lt-accueil h2 {
+	margin: 0;
+	font-size: 32px;
+	line-height: 1.1;
+}
+.lt-tete {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	justify-content: space-between;
+	gap: 18px 40px;
+}
+.lt-tete h1 {
+	margin: 0 0 8px;
+	font-size: clamp(40px, 4.6vw, 62px);
+	line-height: 1;
+}
+.lt-tete p {
+	font-size: 18px;
+}
+.lt-etat::before {
+	content: "";
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	margin-right: 9px;
+	border-radius: 50%;
+	background: var(--theme-elevation-350);
+}
+.lt-etat.ouvert::before {
+	background: var(--vert);
+}
+
+.lt-affiches {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+	gap: 18px;
+}
+.lt-ajouter,
+.lt-affiche img,
+.lt-sans-affiche {
+	aspect-ratio: 4 / 5;
+	width: 100%;
+	border-radius: 5px;
+}
+.lt-ajouter {
+	display: grid;
+	place-content: center;
+	justify-items: center;
+	padding: 14px;
+	border: 2px dashed var(--rouge);
+	font-size: 18px;
+	font-weight: 700;
+	text-align: center;
+	text-decoration: none;
+	color: var(--rouge);
+	transition:
+		background 0.18s,
+		color 0.18s;
+}
+.lt-ajouter b {
+	font:
+		400 60px / 0.9 var(--f-texte),
+		sans-serif;
+}
+.lt-ajouter:hover {
+	color: var(--feuille);
+	background: var(--rouge);
+}
+.lt-affiche {
+	position: relative;
+	display: grid;
+	gap: 3px;
+	text-decoration: none;
+	color: var(--encre);
+}
+.lt-affiche img {
+	object-fit: cover;
+	object-position: 50% 0;
+	margin-bottom: 6px;
+}
+.lt-affiche b {
+	line-height: 1.25;
+}
+.lt-affiche:hover b {
+	color: var(--rouge);
+}
+.lt-affiche i {
+	position: absolute;
+	top: 8px;
+	left: 8px;
+	padding: 3px 10px;
+	border-radius: 4px;
+	font-size: 14px;
+	font-style: normal;
+	font-weight: 700;
+	color: var(--feuille);
+	background: var(--encre);
+}
+.lt-sans-affiche {
+	display: grid;
+	place-items: center;
+	margin-bottom: 6px;
+	background: var(--theme-elevation-100);
+}
+// peu de soirées prévues : les modèles se rangent à côté, pas dessous
+@media (min-width: 1100px) {
+	.lt-agenda {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+		gap: 0 50px;
+	}
+	.lt-agenda > header {
+		grid-column: 1 / -1;
+	}
+	.lt-affiches {
+		align-content: start;
+	}
+}
+@media (max-width: 1099px) {
+	.lt-modeles {
+		margin-top: 30px;
+	}
+}
+.lt-modeles h3 {
+	margin: 0;
+	font-size: 20px;
+	font-weight: 700;
+	color: var(--encre);
+}
+.lt-modeles ul {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr));
+	gap: 0 40px;
+	margin-top: 10px;
+}
+.lt-modeles li,
+.lt-chercher li,
+.lt-prevues li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 14px;
+	padding: 10px 0;
+	border-top: 1px solid var(--theme-elevation-200);
+}
+.lt-modeles li > span,
+.lt-chercher li > span:first-child,
+.lt-prevues li > span {
+	flex: 1 1 180px;
+	min-width: 0;
+}
+.lt-modeles :is(b, small),
+.lt-chercher li > span:first-child :is(b, small) {
+	display: block;
+	line-height: 1.3;
+}
+.lt-modeles img {
+	width: 46px;
+	height: 58px;
+	border-radius: 3px;
+	object-fit: cover;
+	object-position: 50% 0;
+}
+.lt-refaire {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 10px;
+}
+.lt-refaire input {
+	min-height: 38px;
+}
+
+.lt-rien {
+	max-width: 26ch;
+	align-self: center;
+	font-size: 18px;
+	color: var(--theme-elevation-600);
+}
+.lt-affiches li:has(> .lt-rien) {
+	display: grid;
+	grid-column: span 2;
+}
+.lt-trois {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+	gap: 40px 50px;
+}
+.lt-deux {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+	gap: 34px 50px;
+}
+.lt-duel {
+	display: grid;
+	align-content: start;
+	gap: 14px;
+	padding: 20px 22px 16px;
+	border-radius: 8px;
+	background: var(--feuille);
+}
+.lt-duel > header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 4px 16px;
+}
+.lt-duel h3 {
+	margin: 0;
+	font:
+		400 25px / 1.1 var(--f-titre),
+		serif;
+}
+.lt-duel-cotes {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 18px;
+}
+.lt-duel-cotes > div {
+	display: grid;
+	grid-template-rows: 118px auto auto 1fr;
+	justify-items: center;
+	gap: 3px;
+	text-align: center;
+}
+.lt-duel-cotes img {
+	height: 118px;
+	width: 100%;
+	object-fit: contain;
+}
+.lt-duel-cotes b {
+	font-size: 18px;
+	line-height: 1.2;
+}
+.lt-duel-cotes .mene b {
+	color: var(--rouge);
+}
+.lt-compteur {
+	display: flex;
+	align-items: center;
+	align-self: end;
+	gap: 6px;
+	margin-top: 8px;
+}
+.lt-compteur output {
+	min-width: 2.6ch;
+	font:
+		400 38px / 1 var(--f-titre),
+		serif;
+}
+.lt-compteur button {
+	width: 46px;
+	height: 46px;
+	border: 1.5px solid var(--theme-elevation-300);
+	border-radius: 50%;
+	font:
+		500 26px / 1 var(--f-texte),
+		sans-serif;
+	color: var(--encre);
+	background: none;
+	cursor: pointer;
+}
+.lt-compteur button.plus {
+	width: 56px;
+	height: 56px;
+	color: var(--feuille);
+	background: var(--rouge);
+	border-color: var(--rouge);
+}
+.lt-compteur button:active {
+	transform: scale(0.94);
+}
+.lt-compteur button:disabled {
+	opacity: 0.35;
+}
+.lt-duel-barre {
+	height: 6px;
+	overflow: hidden;
+	border-radius: 3px;
+	background: var(--theme-elevation-300);
+}
+.lt-duel-barre i {
+	display: block;
+	height: 100%;
+	background: var(--rouge);
+	transition: width 0.4s;
+}
+
+.lt-chercher {
+	display: grid;
+	gap: 8px;
+}
+.lt-chercher > label,
+.lt-formulaire > label,
+.lt-boite label,
+.lt-boite legend {
+	font-weight: 700;
+}
+.lt-formulaire {
+	display: grid;
+	gap: 8px;
+}
+.lt-formulaire label small,
+.lt-boite label small {
+	margin-left: 6px;
+	font-weight: 400;
+}
+.lt-formulaire-ligne {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+}
+
+.lt-prix {
+	display: grid;
+	grid-template-columns: auto auto;
+	align-items: center;
+	justify-content: start;
+	gap: 0 8px;
+}
+.lt-prix > label {
+	font-size: 14.5px;
+	color: var(--theme-elevation-550);
+}
+.lt-prix > span {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.lt-accueil .lt-prix input {
+	width: 74px;
+	min-height: 40px;
+	padding: 0 10px;
+	font-weight: 700;
+	text-align: right;
+}
+.lt-prix small {
+	grid-column: 1 / -1;
+	justify-self: end;
+	font-weight: 700;
+	color: var(--rouge);
+}
+.lt-prix small:empty {
+	display: none;
+}
+.lt-prix.ok small {
+	color: var(--vert);
+}
+
+.lt-pages {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+	gap: 24px 22px;
+}
+.lt-pages li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0 10px;
+}
+.lt-pages li > a:first-child {
+	flex: 1 0 100%;
+	text-decoration: none;
+	color: var(--encre);
+}
+.lt-pages img {
+	display: block;
+	width: 100%;
+	aspect-ratio: 16 / 10;
+	border-radius: 5px;
+	object-fit: cover;
+	object-position: 50% 0;
+	background: var(--theme-elevation-100);
+}
+.lt-pages b {
+	display: inline-block;
+	margin-top: 9px;
+	font-size: 18px;
+}
+.lt-pages li > a:first-child:hover b {
+	color: var(--rouge);
+}
+.lt-pages li > a:last-child {
+	font-size: 15px;
+}
+.lt-historique mark {
+	font-weight: 700;
+	color: var(--encre);
+	background: #f3d98b;
+}
+.lt-usages {
+	margin-top: 8px;
+}
+.lt-usages h3 {
+	margin: 0 0 6px;
+	font-size: 22px;
+}
+.lt-usages :is(p, ul) {
+	margin: 0 0 8px;
+	font-size: 15px;
+}
+.lt-usages a {
+	display: inline-block;
+	padding-block: 7px;
+	text-underline-offset: 4px;
+	color: var(--encre);
+}
+// une image ne se remplace pas : on en choisit une autre là où elle est
+.collection-edit--medias .file-details :is(.file-details__remove, .file-field__edit, .file-field__previewSizes) {
+	display: none;
+}
+// « ID: 148 » ne dit rien à personne
+.id-label {
+	display: none;
+}
+.lt-montrer {
+	margin-bottom: 14px;
+	font-size: 14.5px;
+}
+form:not(:has(#field-password)) .lt-montrer {
+	display: none;
+}
+.lt-lignes li {
+	border-top: 1px solid var(--theme-elevation-200);
+}
+.lt-lignes a {
+	display: grid;
+	padding: 13px 0;
+	text-decoration: none;
+	color: var(--encre);
+}
+.lt-lignes a:hover b {
+	color: var(--rouge);
+}
+
+// ── toute la carte : le prix reste près du nom ──
+.lt-carte {
+	display: grid;
+	max-width: 900px;
+	gap: 40px;
+}
+.lt-carte-filtre {
+	position: sticky;
+	top: 12px;
+	z-index: 3;
+	width: min(460px, 100%);
+}
+.lt-carte h2 {
+	margin-bottom: 8px;
+	font-size: 27px;
+}
+.lt-carte li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 18px;
+	padding: 8px 0;
+	border-top: 1px solid var(--theme-elevation-200);
+}
+.lt-carte li > a {
+	flex: 1 1 260px;
+	font-weight: 500;
+	text-decoration: none;
+	color: var(--encre);
+}
+.lt-carte li > a:hover {
+	color: var(--rouge);
+	text-decoration: underline;
+}
+.lt-carte li.epuise > a {
+	text-decoration: line-through;
+}
+.lt-carte li.cache > a {
+	opacity: 0.55;
+}
+.lt-ordre {
+	display: flex;
+}
+.lt-ordre button {
+	width: 40px;
+	height: 44px;
+	border: 0;
+	font-size: 18px;
+	color: var(--theme-elevation-550);
+	background: none;
+	cursor: pointer;
+}
+.lt-ordre button:hover {
+	color: var(--rouge);
+}
+.lt-ordre button:disabled {
+	visibility: hidden;
+}
+.lt-coche {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	font-size: 15.5px;
+	cursor: pointer;
+}
+.lt-coche input,
+.lt-boite input[type="radio"] {
+	width: 20px;
+	height: 20px;
+	accent-color: var(--rouge);
+}
+.lt-ajout {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	padding-top: 10px;
+}
+.lt-ajout input:first-child {
+	flex: 1 1 220px;
+	max-width: 420px;
+}
+.lt-ajout input:nth-child(2) {
+	width: 90px;
+}
+
+// ── préparer le duel suivant ──
+.lt-boite {
+	width: min(540px, calc(100vw - 24px));
+	max-height: calc(100dvh - 24px);
+	margin: auto;
+	padding: 26px 28px;
+	border: 0;
+	border-radius: 10px;
+	color: var(--encre);
+	background: var(--papier);
+	box-shadow: 0 30px 80px rgb(35 15 5 / 0.45);
+}
+.lt-boite::backdrop {
+	background: rgb(35 15 5 / 0.5);
+}
+.lt-boite form {
+	display: grid;
+	gap: 8px;
+	font-size: 16.5px;
+}
+.lt-boite h2 {
+	margin: 0 0 8px;
+	font-size: 32px;
+}
+.lt-boite fieldset {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 10px;
+	margin: 0 0 8px;
+	padding: 0;
+	border: 0;
+}
+.lt-boite legend {
+	margin-bottom: 6px;
+}
+.lt-choix {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 14px;
+	border: 1.5px solid var(--theme-elevation-250);
+	border-radius: 6px;
+	cursor: pointer;
+}
+.lt-choix:has(:checked) {
+	border-color: var(--rouge);
+	background: var(--feuille);
+}
+.lt-choix b {
+	display: block;
+}
+.lt-choix span {
+	font-weight: 400;
+}
+.lt-boite textarea {
+	padding: 10px 13px;
+	resize: vertical;
+}
+.lt-boite input[type="file"] {
+	padding: 9px 13px;
+	font-size: 15px;
+}
+.lt-note {
+	margin: 4px 0;
+	font-size: 15px;
+	color: var(--theme-elevation-600);
+}
+.lt-boite footer {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 10px 20px;
+	margin-top: 8px;
+}
+
+@media (max-width: 760px) {
+	.lt-accueil {
+		gap: 46px;
+	}
+	.lt-affiches {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 16px 14px;
+	}
+	.lt-pages {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.lt-duel {
+		padding-inline: 14px;
+	}
+	.lt-duel-cotes {
+		gap: 10px;
+	}
+	.lt-compteur {
+		gap: 2px;
+	}
+	.lt-compteur button {
+		width: 44px;
+		height: 44px;
+	}
+	.lt-compteur button.plus {
+		width: 50px;
+		height: 50px;
+	}
+	// le chemin en haut se coupe avant de pousser le bouton du compte hors de l'écran
+	.app-header__content,
+	.app-header__wrapper,
+	.app-header__step-nav-wrapper,
+	.step-nav {
+		min-width: 0;
+	}
+	.step-nav .lt-icone {
+		// le logo suffit à revenir à l'accueil
+		font-size: 0;
+	}
+	.step-nav__last {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.doc-controls__meta {
+		flex-wrap: wrap;
+		row-gap: 2px;
+	}
+	// « Mettre en ligne » d'abord, sur toute la largeur ; le reste dessous
+	.doc-controls__wrapper {
+		height: auto;
+	}
+	.doc-controls__controls-wrapper {
+		align-items: flex-end;
+		width: 100%;
+		height: auto;
+		overflow: visible;
+	}
+	.doc-controls__controls {
+		flex: 1;
+		flex-wrap: wrap;
+		overflow: visible;
+		mask: none;
+	}
+	.doc-controls__controls .form-submit {
+		flex: 1 0 100%;
+		order: -1;
+	}
+	.doc-controls__controls .form-submit .btn {
+		width: 100%;
+		min-height: 48px;
+		margin: 0;
+	}
+	.doc-header__title,
+	.list-header__title {
+		font-size: 32px;
+	}
+	// « Ajouter », puis « Toutes / Corbeille » dessous : côte à côte, chaque mot passerait à la ligne
+	.list-header .list-header__content {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 10px;
+	}
+	.list-header .list-header__title-and-actions {
+		flex-wrap: wrap;
+	}
+	.list-header :is(.btn__label, .btn__content) {
+		white-space: nowrap;
+	}
+	.lt-partie span {
+		flex-basis: 100%;
+	}
+	.lt-boite {
+		padding: 20px 18px;
+	}
+}
+
+// ── l'état d'une fiche, l'historique, l'aide ──
+.lt-statut {
+	font-style: normal;
+	font-weight: 700;
+	color: var(--theme-elevation-600);
+}
+.lt-statut.vert {
+	color: var(--vert);
+}
+.lt-alerte {
+	margin: 0 0 18px;
+	padding: 12px 16px;
+	border: 1.5px solid var(--rouge);
+	border-radius: 5px;
+	font-size: 15.5px;
+	line-height: 1.45;
+	background: var(--feuille);
+}
+.lt-pages i {
+	display: block;
+	font-size: 14.5px;
+	font-style: normal;
+	font-weight: 700;
+	color: var(--rouge);
+}
+.lt-historique {
+	max-width: 860px;
+	gap: 26px;
+}
+.lt-historique li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 22px;
+	padding: 13px 0;
+}
+.lt-historique li > span {
+	flex: 1 1 300px;
+	min-width: 0;
+}
+.lt-historique li :is(b, small) {
+	display: block;
+}
+.lt-aide {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+	gap: 38px 54px;
+	max-width: 1080px;
+}
+.lt-aide h2 {
+	margin-bottom: 8px;
+	font-size: 27px;
+}
+.lt-aide p {
+	margin-bottom: 8px;
+}
+.lt-sortie {
+	font-size: 15px;
+}
+.lt-oublie {
+	max-width: 40ch;
+	margin: 18px auto 0;
+	font-size: 14.5px;
+	text-align: center;
+	color: var(--theme-elevation-550);
+}
+.lt-prix .lt-discret {
+	min-height: 0;
+	font-size: inherit;
+}
+.lt-coche small {
+	color: var(--vert);
+}
+.lt-coche small.lt-erreur {
+	color: var(--rouge);
+}
+.lt-coche small:empty {
+	display: none;
+}
+.lt-pages li > a:last-child {
+	padding-block: 4px;
+}
+// seulement sur un téléphone ; ailleurs la page est à côté des champs
+.lt-voir-apercu {
+	display: none;
+}
+.lt-publier {
+	display: contents;
+}
+.lt-doutes {
+	margin: 0;
+	padding-left: 1.2em;
+}
+.lt-doutes li + li {
+	margin-top: 6px;
+}
+.lt-tete-liens,
+.lt-certain {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 16px;
+}
+// l'œil de Payload dit ce qu'il fait
+.live-preview-toggler {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	width: auto;
+	height: auto;
+	min-height: 32px;
+	padding-inline: 10px;
+	font:
+		500 14px var(--f-texte),
+		sans-serif;
+	color: var(--encre);
+}
+.live-preview-toggler svg {
+	position: static;
+	transform: none;
+	flex: none;
+	width: 20px;
+	height: 20px;
+}
+.live-preview-toggler::after {
+	content: "Montrer l’aperçu";
+}
+.live-preview-toggler--active::after {
+	content: "Masquer l’aperçu";
+}
+// débloquer un compte, régler l'écran : rien dont le bar ait besoin
+#force-unlock,
+.payload-settings {
+	display: none;
+}
+// un message d'erreur se lit en entier
+.field-error.tooltip {
+	max-width: none;
+	white-space: nowrap;
+}
+// Payload le cache sur un petit écran : il se lit alors au-dessus du champ
+@media (max-width: 1024px) {
+	.field-error.tooltip.tooltip--show {
+		position: static;
+		display: block;
+		padding: 0 0 4px;
+		font-size: 14px;
+		font-weight: 700;
+		white-space: normal;
+		color: var(--rouge);
+		background: none;
+		transform: none;
+	}
+	.field-error.tooltip::after,
+	.field-error.tooltip.tooltip--show ~ .tooltip:not(.tooltip--show) {
+		display: none;
+	}
+}
+
+// ── choisir une image : des images, pas des noms de fichiers ──
+.list-drawer .collection-list--medias,
+.collection-list--medias {
+	.list-controls__buttons,
+	.list-controls__toggle-columns,
+	.list-controls__toggle-where,
+	.search-filter__controls,
+	.search-bar__actions,
+	thead,
+	.cell-updatedAt {
+		display: none;
+	}
+	table,
+	tbody {
+		display: block;
+	}
+	tbody {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+		gap: 20px 16px;
+	}
+	tbody tr {
+		position: relative;
+		display: grid;
+		align-content: start;
+		gap: 6px;
+		background: none;
+	}
+	tbody td {
+		display: block;
+		min-width: 0;
+		padding: 0;
+	}
+	.file,
+	.default-cell__first-cell,
+	.cell-filename a,
+	.cell-filename button {
+		display: block;
+		width: 100%;
+	}
+	.file .file__thumbnail,
+	.thumbnail {
+		width: 100%;
+		max-width: none;
+		height: auto;
+		max-height: none;
+		min-height: 0;
+		aspect-ratio: 4 / 5;
+		background: var(--feuille);
+	}
+	.thumbnail img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 50% 15%;
+	}
+	.cell-_select {
+		position: absolute;
+		top: 8px;
+		left: 8px;
+		z-index: 1;
+	}
+	.file__filename {
+		display: none;
+	}
+	.cell-description {
+		font-size: 14px;
+		line-height: 1.3;
+	}
+}
+
+// toute la carte d’une image s’ouvre, pas seulement sa vignette
+.collection-list--medias tbody .cell-filename {
+	position: static;
+}
+.collection-list--medias tbody .cell-description {
+	pointer-events: none;
+}
+.collection-list--medias tbody .cell-filename a::after,
+.collection-list--medias tbody .cell-filename button::after {
+	position: absolute;
+	inset: 0;
+	content: "";
+}
+
+@media (max-width: 1024px) {
+	// au doigt : le crayon, la croix, « Ajouter » une affiche
+	.upload-relationship-details__actions .btn,
+	.upload-relationship-details__edit,
+	.upload-relationship-details__remove {
+		min-width: 44px;
+		min-height: 44px;
+	}
+	.upload__dropzoneAndUpload .btn,
+	.upload__createNewToggler,
+	.upload__listToggler {
+		min-height: 44px;
+	}
+	// la barre entière est trop haute pour rester collée : le bouton seul suit, en bas de l'écran
+	.doc-controls {
+		position: relative;
+		inset: auto;
+	}
+	.doc-controls::before,
+	.doc-controls::after {
+		display: none;
+	}
+	.doc-controls__controls-wrapper {
+		transform: none;
+	}
+	.doc-controls__controls .form-submit:first-of-type {
+		position: fixed;
+		inset: auto 0 0;
+		z-index: 7;
+		padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+		border-top: 1px solid var(--theme-elevation-100);
+		background: var(--theme-bg);
+	}
+	.collection-edit__form,
+	.global-edit__form {
+		padding-bottom: 84px;
+	}
+	// « Voir l'aperçu » à gauche, « Mettre en ligne » à droite
+	.lt-voir-apercu {
+		position: fixed;
+		inset: auto auto 0 0;
+		z-index: 7;
+		display: block;
+		width: 44%;
+		height: calc(69px + env(safe-area-inset-bottom));
+		padding: 0 0 env(safe-area-inset-bottom) 16px;
+		border: 0;
+		border-top: 1px solid var(--theme-elevation-100);
+		background: var(--theme-bg);
+		color: var(--encre);
+		font:
+			600 15px var(--f-texte),
+			sans-serif;
+		text-align: left;
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+	.doc-controls__controls:has(.lt-voir-apercu) .form-submit:first-of-type {
+		left: 44%;
+		height: calc(69px + env(safe-area-inset-bottom));
+		box-sizing: border-box;
+	}
+	.react-datepicker__day,
+	.react-datepicker__day-name {
+		width: 42px !important;
+		height: 42px;
+		line-height: 42px;
+		margin: 0;
+	}
+}
+@media (max-width: 760px) {
+	.collection-list--medias table {
+		min-width: 0;
+	}
+	.collection-list--medias tbody {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		padding-right: 16px;
+	}
+	.lt-boite fieldset {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.lt-boite :is(input, textarea) {
+		width: 100%;
+		min-width: 0;
+		box-sizing: border-box;
+	}
+	.lt-boite input[type="radio"] {
+		width: 20px;
+	}
+	.lt-boite form {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+// « @ » se lit « @ » : la police des titres en fait un dessin
+:is(h1, h2, .doc-header__title) {
+	font-variant-ligatures: none;
+}
+
+.lt-oui-non {
+	display: flex;
+	gap: 10px;
+	margin-top: 6px;
+}
+.lt-oui-non .lt-bouton {
+	min-width: 64px;
+	min-height: 44px;
+}
+.lt-raccourcis {
+	display: none;
+}
+// « Supprimer ? » : la case cochée change la promesse, et le bouton. Le texte de Payload, lui, ne bouge pas.
+.confirmation-modal:has(#delete-forever:checked) {
+	.confirmation-modal__content > span,
+	#confirm-action .btn__label {
+		visibility: hidden;
+		font-size: 0;
+	}
+	.confirmation-modal__content > span > strong,
+	.confirmation-modal__content > span::after,
+	#confirm-action .btn__label::after {
+		visibility: visible;
+		font-size: 16px;
+	}
+	.confirmation-modal__content > span::after {
+		content: " sera perdu pour toujours : personne ne pourra le récupérer.";
+		color: var(--rouge);
+		font-weight: 700;
+	}
+	#confirm-action {
+		background: var(--rouge);
+	}
+	#confirm-action .btn__label::after {
+		content: "Supprimer pour toujours";
+	}
+}
+// le poids et le format d’un fichier ne disent rien à personne
+.upload-relationship-details__meta {
+	display: none;
+}
+@media (hover: none), (max-width: 768px) {
+	.upload__dragAndDropText {
+		display: none;
+	}
+}
+@media (max-width: 768px) {
+	.lt-raccourcis {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-block: -6px 4px;
+	}
+	.lt-raccourcis a {
+		display: grid;
+		place-items: center;
+		min-height: 44px;
+		padding: 0 14px;
+		border: 1px solid var(--theme-elevation-200);
+		border-radius: var(--style-radius-s);
+		font-size: 15.5px;
+		text-decoration: none;
+	}
+	.lt-accueil section {
+		scroll-margin-top: 70px;
+	}
+	// en dessous de 16 px, un iPhone grossit la page dès qu’on touche une case
+	:is(input:not([type="checkbox"], [type="radio"]), textarea, select, .rs__input) {
+		font-size: 16px !important;
+	}
+	// une ligne ou deux selon l’état : la fiche sautait à chaque enregistrement
+	.doc-controls__meta {
+		min-height: 48px;
+	}
+}
+
+// une recherche sans réponse
+.lt-vide {
+	display: grid;
+	justify-items: start;
+	gap: 14px;
+	max-width: 46ch;
+	margin-top: 8px;
+}
+
+// l'affiche se prend d'un geste ; le reste de la réserve est juste en dessous
+.lt-affiche {
+	margin-bottom: 12px;
+}
+.lt-champ-affiche :is(.upload__createNewToggler, .upload__dropzoneContent__orText, .upload__dragAndDropText) {
+	display: none;
+}
+
+// colonnes et filtres parlent de la base, pas de la taverne
+.list-controls :is(.list-controls__toggle-columns, .list-controls__toggle-where) {
+	display: none;
+}
+
+// « Annuler mes changements » passe à la ligne plutôt que de sortir de l'écran
+.status__value-wrap,
+.doc-controls__meta li:has(.status) {
+	white-space: normal;
+}
+
+// on y vient choisir une image, pas voir où elle sert
+.list-drawer .collection-list__sub-header {
+	display: none;
+}
+
+@media (max-width: 760px) {
+	// une soirée, un verre, une personne : une carte par ligne, tout se lit sans glisser
+	.collection-list:is(.collection-list--evenements, .collection-list--produits, .collection-list--equipe) {
+		table,
+		tbody {
+			display: block;
+			min-width: 0;
+			width: 100%;
+		}
+		thead {
+			display: none;
+		}
+		tbody tr {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 4px 14px;
+			position: relative;
+			padding: 14px 4px;
+			border-bottom: 1px solid var(--theme-elevation-100);
+			background: none;
+		}
+		tbody td {
+			display: block;
+			position: static;
+			min-width: 0;
+			max-width: 100%;
+			padding: 0;
+			font-size: 15px;
+		}
+		tbody td:empty,
+		tbody .cell-_select {
+			display: none;
+		}
+		tbody :is(.cell-titre, .cell-nom, .cell-prenom) {
+			flex: 0 0 100%;
+			font-size: 17px;
+			font-weight: 700;
+		}
+		// toute la carte s'ouvre
+		tbody :is(.cell-titre, .cell-nom, .cell-prenom) a::after {
+			position: absolute;
+			inset: 0;
+			content: "";
+		}
+	}
+}
+
+// les réponses passent à la ligne sur un téléphone, la bonne en premier sous le pouce
+@media (max-width: 480px) {
+	.lt-boite {
+		padding: 22px 20px;
+	}
+	.lt-boite footer {
+		flex-direction: column-reverse;
+		align-items: stretch;
+	}
+}
+
+// un geste de secours se voit : c'est un bouton
+#action-revert-to-published {
+	min-height: 32px;
+	margin: 0;
+	padding: 3px 12px;
+	border: 1.5px solid var(--encre);
+	border-radius: 5px;
+	font-weight: 600;
+	color: var(--encre);
+}
+#action-revert-to-published:hover {
+	color: var(--feuille);
+	background: var(--encre);
+}
+// son prénom est demandé : l'étoile des autres cases
+.field-type:has(> .field-type__wrap #field-prenom) .field-label::after {
+	margin-left: 5px;
+	content: "*";
+	color: var(--theme-error-500);
+}
+@media (hover: none), (max-width: 1024px) {
+	// au doigt, ce qui s'ouvre se souligne, et chaque cible fait 44 px
+	.lt-carte li:not(.epuise) > a {
+		text-decoration: underline;
+		text-decoration-color: var(--theme-elevation-300);
+		text-underline-offset: 4px;
+	}
+	.lt-carte li > a {
+		padding-block: 10px;
+	}
+	.doc-controls .form-submit .btn--style-primary:not(.btn--disabled),
+	#action-revert-to-published {
+		min-height: 44px;
+	}
+	:is(.app-header__mobile-nav-toggler, .app-header__account, .nav__mobile-close) {
+		position: relative;
+	}
+	:is(.app-header__mobile-nav-toggler, .app-header__account, .nav__mobile-close)::after {
+		position: absolute;
+		inset: 50% auto auto 50%;
+		width: 44px;
+		height: 44px;
+		translate: -50% -50%;
+		content: "";
+	}
+	.date-time-picker__clear-button {
+		top: 0;
+		right: 32px;
+		place-items: center;
+		justify-content: center;
+		width: 44px;
+		height: 40px;
+	}
+}
+
+// l'état d'une soirée d'abord : les deux dates le coupaient, et personne ne les lit
+.doc-controls__meta .doc-controls__value-wrap {
+	display: none;
+}
+.collection-edit--is-trashed .doc-controls__meta .doc-controls__value-wrap:first-of-type {
+	display: flex;
+}
+@media (min-width: 1025px) {
+	.doc-controls__wrapper {
+		height: auto;
+		min-height: 60px;
+	}
+	.doc-controls__content {
+		overflow: visible;
+	}
+	.doc-controls__meta {
+		flex-wrap: wrap;
+		gap: 2px 18px;
+		padding-block: 6px;
+	}
+	.doc-controls__meta li,
+	.status__value-wrap {
+		overflow: visible;
+	}
+	#action-revert-to-published {
+		white-space: nowrap;
+	}
+}
+.lt-ordre {
+	flex: none;
+}
+.lt-ordre button {
+	flex: none;
+}
+
+// au téléphone, une boisson n'a pas d'état à montrer : sans les dates, il restait une bande vide
+@media (max-width: 1024px) {
+	.doc-controls__content:not(:has(.doc-controls__meta li:not(.doc-controls__value-wrap))) {
+		display: none;
+	}
+}

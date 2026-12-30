@@ -1,0 +1,115 @@
+/*
+  Une pièce du plan : la toile dessine les murs et le sol, le texte n'en reçoit que de l'opacité, jamais de déformation.
+  Tant que la toile n'est pas là (pas de JavaScript), une feuille de papier claire porte le texte.
+*/
+
+.piece {
+	position: relative;
+	display: grid;
+	width: 100%;
+	max-width: 84rem;
+	margin-inline: auto;
+	color: var(--noir);
+
+	&:not([data-batie]) {
+		background: var(--clair) url("/assets/v2/papier.webp") 0 0 / 100% auto;
+		clip-path: var(--dechire);
+	}
+}
+
+.piece-plan {
+	position: absolute;
+	z-index: 0;
+	max-width: none;
+	pointer-events: none;
+}
+
+.salle {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	min-width: 0;
+	container-type: inline-size;
+	padding: clamp(1.75rem, 1.1rem + 2vw, 3rem);
+	scroll-margin-top: calc(var(--barre) + 1.5rem);
+
+	/* Deux salles l'une sous l'autre : le mur prend de la place, le texte s'en écarte. */
+	& + & {
+		padding-top: clamp(2.4rem, 1.8rem + 2vw, 3.4rem);
+	}
+
+	.piece:not([data-prete]) > &[data-etat="attente"] > * {
+		opacity: 0;
+	}
+
+	&[data-etat="entre"] > * {
+		transition: opacity 0.5s calc(var(--retard, 0s) + 0.18s) ease-out;
+	}
+
+	& > .titre {
+		margin-bottom: 1.4rem;
+	}
+
+	& > .boutons {
+		margin-top: auto;
+		padding-top: 1.9rem;
+	}
+
+	& > :is(.prose, .grille, .liste) {
+		width: 100%;
+	}
+}
+
+/* Un long texte se met en deux colonnes quand sa salle est assez large, pas quand l'écran l'est. */
+@container (min-width: 44rem) {
+	.articles-larges {
+		grid-template-columns: 1fr 1fr;
+		gap: 2.2rem 3rem;
+	}
+
+	/* Un intertitre seul coiffe les deux colonnes. */
+	.articles-larges > .article:has(> .bloc:only-child > :is(h2, h3, h4)) {
+		grid-column: 1 / -1;
+	}
+
+	/* des prix en colonnes, sous leur légende, restent sur une seule */
+	.rayon-tete:not(:has(.prix-legende)) ~ .liste:not(.liste-dessinee),
+	.liste:not(.liste-dessinee, .rayon-tete ~ .liste) {
+		grid-template-columns: 1fr 1fr;
+		column-gap: 3rem;
+
+		& .produit:nth-child(2) {
+			border-top: 0;
+		}
+	}
+}
+
+.salle-large {
+	grid-column: 1 / -1;
+}
+
+@media (min-width: 900px) {
+	.piece {
+		grid-template-columns: var(--colonnes, minmax(0, 1fr));
+	}
+
+	/* Côte à côte, les salles commencent à la même hauteur. */
+	.piece[data-colonnes] > .salle:not(.salle-large) {
+		padding-top: clamp(1.75rem, 1.1rem + 2vw, 3rem);
+	}
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+	.piece:not([data-batie], [data-prete]) {
+		opacity: 0;
+		/* si le JavaScript ne vient pas, la feuille vient quand même */
+		animation: apparaitre 0.6s 4s forwards;
+	}
+}
+
+.dessin {
+	height: auto;
+	mix-blend-mode: multiply;
+}

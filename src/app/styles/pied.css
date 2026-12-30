@@ -1,0 +1,153 @@
+/* Pas de vague ni de cadre : la carte continue, et les liens se posent sous la taverne où mènent les pas. */
+
+.pied {
+	display: flex;
+	align-items: flex-end;
+	min-height: 100svh;
+	padding: 0 var(--marge) 1.4rem;
+	line-height: 1.4;
+
+	& :is(a, address a) {
+		transition: color 0.25s;
+	}
+
+	& a:hover {
+		color: var(--rouge);
+	}
+}
+
+/* Sans la carte animée, la taverne où mènent les pas est posée là. */
+html[data-carte="fixe"] .pied {
+	flex-direction: column;
+	align-items: center;
+	gap: 2rem;
+	min-height: 0;
+	padding-top: 4rem;
+
+	&::before {
+		width: min(20rem, 70vw);
+		aspect-ratio: 6 / 5;
+		background: url("/assets/dessins/taverne.webp") center / contain no-repeat;
+		content: "";
+		mix-blend-mode: multiply;
+	}
+}
+
+@media (scripting: none) {
+	.pied {
+		flex-direction: column;
+		align-items: center;
+		gap: 2rem;
+		min-height: 0;
+		padding-top: 4rem;
+
+		&::before {
+			width: min(20rem, 70vw);
+			aspect-ratio: 6 / 5;
+			background: url("/assets/dessins/taverne.webp") center / contain no-repeat;
+			content: "";
+			mix-blend-mode: multiply;
+		}
+	}
+}
+
+.pied-corps {
+	display: grid;
+	gap: 1.6rem 4rem;
+	width: 100%;
+}
+
+.pied-lieu {
+	display: grid;
+	gap: 0.35rem;
+	align-content: start;
+	font-size: 1.12rem;
+}
+
+.pied-colonnes {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 1.4rem 1.5rem;
+
+	& a {
+		display: block;
+		padding-block: 0.28rem;
+	}
+}
+
+.pied-titre {
+	margin-bottom: 0.4rem;
+	font-family: var(--lettre);
+	font-size: 1.3rem;
+}
+
+.pied-reseaux a {
+	display: flex;
+	align-items: center;
+	gap: 0.55rem;
+}
+
+.pied-fin {
+	font-size: 0.98rem;
+
+	& a {
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.18em;
+	}
+}
+
+@media (max-width: 899px) {
+	.pied-corps {
+		gap: 1.1rem;
+	}
+
+	/* Seuls sur leur rangée, les réseaux tiennent sur une ligne : la taverne garde sa place au-dessus. */
+	.pied-colonnes > :last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+
+		& .pied-reseaux {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0 1.4rem;
+		}
+	}
+}
+
+@media (max-width: 899px) {
+	.pied-colonnes a {
+		padding-block: 0.16rem;
+	}
+}
+
+/* Tablette couchée : l'adresse sur sa ligne, les quatre colonnes sur une seule rangée, et la taverne entière au-dessus. */
+@media (min-width: 900px) and (max-width: 1239px) {
+	.pied-lieu {
+		grid-auto-flow: column;
+		justify-content: start;
+		gap: 2rem;
+	}
+}
+
+@media (min-width: 1240px) {
+	.pied-corps {
+		grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr);
+	}
+}
+
+@media (min-width: 900px) {
+	.pied-colonnes {
+		grid-template-columns: repeat(auto-fit, minmax(9.5rem, auto));
+		justify-content: space-between;
+	}
+
+	.pied-fin {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (max-width: 767px), (max-aspect-ratio: 9 / 10) {
+	.pied {
+		min-height: 116svh;
+	}
+}

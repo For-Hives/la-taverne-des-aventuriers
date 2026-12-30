@@ -1,5 +1,5 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.6.4/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
 	"vcs": {
 		"enabled": true,
 		"clientKind": "git",
@@ -7,9 +7,29 @@
 		"defaultBranch": "main"
 	},
 	"files": {
-		"ignoreUnknown": false,
-		"includes": ["src/**/*", "scripts/**/*.mjs", "tests/e2e/**/*.ts", "*.ts", "*.tsx", "*.js", "*.jsx", "*.mjs"],
-		"maxSize": 1048576
+		"ignoreUnknown": true,
+		"includes": [
+			"src/**/*",
+			"scripts/**/*",
+			"tests/**/*",
+			"*.ts",
+			"*.tsx",
+			"*.js",
+			"*.jsx",
+			"*.mjs",
+			"*.json",
+			"!next-env.d.ts",
+			"!src/payload-types.ts",
+			"!src/app/(payload)/admin/importMap.js",
+			"!src/payload/migrations",
+			"!tests/e2e/captures"
+		],
+		"maxSize": 10485760
+	},
+	"html": {
+		"formatter": {
+			"indentScriptAndStyle": true
+		}
 	},
 	"formatter": {
 		"enabled": true,
@@ -20,11 +40,13 @@
 		"lineWidth": 120,
 		"attributePosition": "auto",
 		"bracketSameLine": false,
-		"bracketSpacing": true,
-		"useEditorconfig": true
+		"bracketSpacing": true
 	},
 	"linter": {
 		"enabled": true,
+		"domains": {
+			"next": "recommended"
+		},
 		"rules": {
 			"preset": "recommended",
 			"correctness": {
@@ -37,7 +59,9 @@
 			},
 			"style": {
 				"useConst": "error",
-				"useTemplate": "error"
+				"useTemplate": "error",
+				"noNonNullAssertion": "off",
+				"noDescendingSpecificity": "off"
 			},
 			"suspicious": {
 				"noArrayIndexKey": "warn",
@@ -45,6 +69,9 @@
 			},
 			"security": {
 				"noDangerouslySetInnerHtml": "off"
+			},
+			"a11y": {
+				"noSvgWithoutTitle": "off"
 			}
 		}
 	},
@@ -61,22 +88,12 @@
 			"bracketSpacing": true
 		}
 	},
-	"html": {
-		"formatter": {
-			"selfCloseVoidElements": "always"
-		}
-	},
 	"assist": {
 		"enabled": true,
 		"actions": {
 			"source": {
 				"organizeImports": "on"
 			}
-		}
-	},
-	"css": {
-		"parser": {
-			"tailwindDirectives": true
 		}
 	}
 }

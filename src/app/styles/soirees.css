@@ -1,0 +1,395 @@
+/* Une date en grand, comme sur les affiches de la taverne. */
+
+.date {
+	display: block;
+	color: var(--rouge);
+	font-family: var(--lettre);
+	font-size: clamp(1.15rem, 1rem + 0.5vw, 1.45rem);
+	line-height: 1.2;
+
+	& span {
+		display: block;
+	}
+
+	& b {
+		display: block;
+		margin-block: 0.14em -0.04em;
+		font-family: var(--titre);
+		font-size: clamp(5.4rem, 3.6rem + 5vw, 9rem);
+		font-weight: 400;
+		line-height: 0.8;
+	}
+}
+
+.affiche {
+	display: block;
+	align-self: start;
+	background: rgb(92 54 26 / 0.12);
+	box-shadow:
+		0 0 0 1px rgb(62 38 26 / 0.25),
+		0.2rem 0.3rem 0.7rem rgb(62 38 26 / 0.25);
+	overflow: hidden;
+
+	& img {
+		width: 100%;
+		transition: transform 0.7s var(--glisse);
+	}
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+	a.affiche:hover img,
+	a:hover > .affiche img {
+		transform: scale(1.03);
+	}
+}
+
+.quete {
+	display: grid;
+	grid-template-columns: minmax(0, 46%) minmax(0, 1fr);
+	gap: 1.4rem 1.5rem;
+	align-content: start;
+	align-items: start;
+	width: 100%;
+	scroll-margin-top: 6rem;
+
+	& :is(h2, h3) {
+		margin-bottom: 0.7rem;
+		font-family: var(--lettre);
+		font-size: clamp(1.7rem, 1.4rem + 0.8vw, 2.3rem);
+		font-weight: 400;
+		line-height: 1.08;
+		overflow-wrap: anywhere;
+		text-wrap: balance;
+	}
+}
+
+.quete-corps {
+	grid-column: 1 / -1;
+}
+
+.quete-resume {
+	display: grid;
+	gap: 0.4em;
+	margin-bottom: 1.4rem;
+	font-size: 1.19rem;
+	line-height: 1.45;
+}
+
+/* Les soirées suivantes, plus brèves, se partagent la salle d'à côté. */
+.quetes-suite {
+	display: grid;
+	flex: 1;
+	gap: clamp(1.75rem, 1rem + 1.6vw, 2.25rem);
+	align-content: space-between;
+	width: 100%;
+}
+
+.quete-breve {
+	grid-template-columns: minmax(0, 6.9rem) minmax(0, 1fr);
+	gap: 0.8rem 1.4rem;
+
+	& .date {
+		display: grid;
+		grid-template-columns: auto 1fr;
+		column-gap: 0.8rem;
+		font-size: 1.12rem;
+	}
+
+	& .date span {
+		grid-column: 2;
+	}
+
+	& .date b {
+		grid-row: 1 / span 3;
+		grid-column: 1;
+		align-self: center;
+		margin: 0;
+		font-size: clamp(4rem, 3rem + 2vw, 5rem);
+	}
+
+	& :is(h2, h3) {
+		margin-bottom: 0.35rem;
+		font-size: clamp(1.4rem, 1.25rem + 0.4vw, 1.55rem);
+	}
+
+	& .quete-resume {
+		margin-bottom: 0.9rem;
+		font-size: 1.1rem;
+		line-height: 1.36;
+	}
+
+	& .bouton {
+		min-height: 2.75rem;
+	}
+}
+
+@media (min-width: 900px) {
+	.quete:not(.quete-breve) {
+		grid-template-columns: minmax(0, 43%) minmax(0, 1fr);
+
+		& .date {
+			font-size: 1.6rem;
+		}
+
+		& .date b {
+			font-size: clamp(8rem, 12vw, 12rem);
+		}
+	}
+
+	.quete-breve {
+		grid-template-rows: auto 1fr;
+
+		& .affiche {
+			grid-row: 1 / span 2;
+		}
+
+		& .quete-corps {
+			grid-column: 2;
+		}
+	}
+}
+
+@media (min-width: 700px) {
+	/* Seule dans sa pièce : l'affiche d'un côté, tout le reste de l'autre. */
+	.quete-seule {
+		grid-template-rows: auto 1fr;
+		column-gap: 3rem;
+
+		& .affiche {
+			grid-row: 1 / span 2;
+		}
+
+		& .quete-corps {
+			grid-column: 2;
+		}
+	}
+}
+
+/* ------------------------------------------------------------------ rangées d'affiches */
+
+.grille {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 42%), 1fr));
+	gap: 2rem 1.4rem;
+}
+
+.carton {
+	display: grid;
+	gap: 0.15rem;
+	align-content: start;
+
+	& .affiche {
+		aspect-ratio: 9 / 16;
+		margin-bottom: 0.65rem;
+	}
+
+	& .affiche img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	& .affiche img[data-couchee] {
+		object-fit: contain;
+	}
+
+	& time {
+		color: var(--rouge);
+		font-family: var(--lettre);
+		font-size: 1rem;
+	}
+}
+
+.carton-titre {
+	font-family: var(--lettre);
+	font-size: 1.16rem;
+	line-height: 1.2;
+}
+
+/* ------------------------------------------------------------------ les chroniques */
+
+.programme-suite {
+	margin-top: 1.4rem;
+}
+
+.rendez-vous {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1.6rem;
+	align-items: baseline;
+	margin-bottom: 1.4rem;
+	font-family: var(--lettre);
+	font-size: 1.12rem;
+
+	& > span {
+		color: var(--rouge);
+	}
+}
+
+.filtres {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-bottom: 2rem;
+
+	& button {
+		min-height: 2.75rem;
+		padding: 0.35rem 0.95rem 0.3rem;
+		border: 1px solid var(--filet);
+		border-radius: 3px;
+		font-family: var(--lettre);
+		font-size: 1.05rem;
+		transition: background-color 0.25s;
+	}
+
+	& button:hover {
+		background: rgb(92 54 26 / 0.1);
+	}
+
+	& button[aria-pressed="true"] {
+		border-color: var(--encre);
+		background: var(--encre);
+		color: #fffcee;
+	}
+
+	& small {
+		margin-left: 0.35em;
+		font-size: 0.85em;
+	}
+}
+
+.registre {
+	display: grid;
+	margin-top: 2.2rem;
+	border-top: 1px solid var(--filet);
+
+	& a {
+		display: grid;
+		grid-template-columns: 9.6rem minmax(0, 1fr);
+		gap: 1rem;
+		align-items: baseline;
+		min-height: 3rem;
+		padding-block: 0.7rem 0.55rem;
+		border-bottom: 1px solid var(--filet);
+		transition: background-color 0.25s;
+	}
+
+	& a:hover {
+		background: rgb(141 32 38 / 0.07);
+	}
+
+	& time {
+		color: var(--rouge);
+		font-family: var(--lettre);
+		font-size: 1.02rem;
+		white-space: nowrap;
+	}
+
+	& span {
+		font-size: 1.14rem;
+		line-height: 1.3;
+	}
+}
+
+@media (min-width: 900px) {
+	.registre {
+		grid-template-columns: 1fr 1fr;
+		column-gap: 3rem;
+	}
+}
+
+@media (max-width: 599px) {
+	/* Les genres défilent sur une ligne. */
+	.filtres {
+		display: flex;
+		flex-wrap: nowrap;
+		/* jamais plus large que sa salle : ce sont les genres qui défilent */
+		width: 0;
+		min-width: 100%;
+		overflow-x: auto;
+		scrollbar-width: none;
+		mask-image: linear-gradient(90deg, #000 calc(100% - 2.4rem), transparent);
+		padding-right: 2.4rem;
+
+		& button {
+			flex: none;
+		}
+	}
+
+	.registre a {
+		grid-template-columns: 8.6rem minmax(0, 1fr);
+		gap: 0.6rem;
+	}
+
+	.registre time {
+		font-size: 0.94rem;
+	}
+
+	/* « samedi 23 janvier », puis « à 19 h 30 » : la date se lit d'une traite, sans mot seul sur sa ligne. */
+	.quete-breve .date {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0 0.4rem;
+
+		& b {
+			font-size: 3.4rem;
+			line-height: 1;
+		}
+
+		& span {
+			white-space: nowrap;
+		}
+	}
+}
+
+/* ------------------------------------------------------------------ la fiche d'une soirée */
+
+.fiche-date {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 0.8rem 1.4rem;
+	margin-bottom: 1.6rem;
+
+	& .date b {
+		font-size: clamp(5.4rem, 4rem + 4vw, 8rem);
+	}
+}
+
+.cachet {
+	padding: 0.45rem 0.8rem 0.35rem;
+	border: 2px solid var(--rouge);
+	border-radius: 3px;
+	color: var(--rouge);
+	font-family: var(--lettre);
+	font-size: 1.1rem;
+	line-height: 1.15;
+	white-space: nowrap;
+	transform: rotate(-3deg);
+}
+
+/* Un long texte : 70 signes par ligne au plus, et chaque intertitre tient à ce qui le suit. */
+.fiche > :not(.boutons) {
+	max-width: 44rem;
+}
+
+.fiche > .quete + .prose {
+	margin-top: 2.4rem;
+}
+
+.fiche .prose :is(h2, h3, h4) {
+	margin-block: 0.9rem -0.5rem;
+}
+
+.fiche .prose .bloc:has(> :is(h2, h3, h4)) + .bloc > :is(h2, h3, h4) {
+	margin-top: 0;
+}
+
+.fiche-resume {
+	display: grid;
+	gap: 0.5em;
+	margin-bottom: 1.3rem;
+	font-size: clamp(1.25rem, 1.15rem + 0.35vw, 1.45rem);
+	line-height: 1.4;
+}

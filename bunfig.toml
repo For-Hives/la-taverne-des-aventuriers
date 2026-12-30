@@ -1,0 +1,10 @@
+[install]
+# Une version publiée attend 7 jours avant d'être installée : un paquet piraté est en général retiré d'ici là.
+minimumReleaseAge = 604800
+# Même délai dans renovate.json. Next et Payload passent tout de suite, pour qu'un correctif de sécurité n'attende pas : les
+# garder en version exacte.
+minimumReleaseAgeExcludes = ["next", "@next/*", "payload", "@payloadcms/*"]
+
+[test]
+# Les tests d'intégration demandent une base : bun run test:integration les lance à part.
+root = "src"

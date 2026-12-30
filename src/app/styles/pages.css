@@ -1,0 +1,1292 @@
+/* ------------------------------------------------------------------ le haut de l'accueil */
+
+.heros {
+	display: flex;
+	align-items: center;
+	min-height: 118svh;
+	padding: 6rem var(--marge) 24svh;
+}
+
+.heros-texte {
+	width: max-content;
+	max-width: 100%;
+}
+
+/* Le titre du site d'origine, tel quel : gras, brun, deux lignes, halo du parchemin. */
+.heros-titre {
+	width: 6.8em;
+	color: #582615;
+	font-size: clamp(min(5rem, 15svh), min(6.7vw, 15svh), 8.5rem);
+	font-weight: 700;
+	line-height: 1;
+	text-shadow:
+		-1px -1px 0 #e2c494,
+		1px -1px 0 #e2c494,
+		-1px 1px 0 #e2c494,
+		1px 1px 0 #e2c494,
+		0 0 20px rgb(226 196 148 / 0.9),
+		0 0 10px rgb(226 196 148 / 0.7),
+		2px 2px 12px rgb(88 38 21 / 0.4);
+}
+
+.heros-accroche {
+	margin-block: 1.9rem 2.4rem;
+	font-family: var(--lettre);
+	font-size: clamp(1.35rem, 1.05rem + 1.1vw, 1.95rem);
+	line-height: 1.15;
+}
+
+.heros-boutons {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 1rem 2rem;
+}
+
+/* ------------------------------------------------------------------ les étapes de l'accueil */
+
+.etape {
+	padding: 14vh var(--marge) 12vh;
+}
+
+.quetes-titre {
+	width: fit-content;
+	max-width: 46rem;
+	margin: 0 auto 10vh;
+	font-size: 1.25rem;
+	text-align: center;
+
+	& p {
+		margin-top: 1.2rem;
+	}
+}
+
+.quetes-rendez-vous {
+	margin-top: 2.6rem;
+
+	& .rendez-vous {
+		justify-content: center;
+		margin: 0;
+		font-size: 1.25rem;
+	}
+
+	& + .quetes-toutes {
+		margin-top: 2rem;
+	}
+}
+
+.quetes-toutes {
+	margin-top: 3.4rem;
+	text-align: center;
+}
+
+.quetes-dates {
+	display: flex;
+	justify-content: center;
+	gap: 0.7rem;
+
+	& a {
+		display: grid;
+		min-width: 4.4rem;
+		padding: 0.35rem 0.6rem 0.2rem;
+		border: 3px solid var(--encre);
+		border-image: url("/assets/v2/filet.svg") 12 / 9px / 4px stretch;
+		background: var(--clair);
+		font-family: var(--lettre);
+		font-size: 1.05rem;
+		line-height: 1.1;
+		text-align: center;
+	}
+
+	& b {
+		color: var(--rouge);
+		font-family: var(--titre);
+		font-size: 2.3rem;
+		font-weight: 400;
+		line-height: 1;
+	}
+}
+
+.piece-etroite {
+	max-width: 60rem;
+}
+
+.programme {
+	width: 100%;
+}
+
+.titre-salle {
+	font-size: clamp(2rem, 1.7rem + 1.2vw, 2.9rem);
+}
+
+.dessin-bas {
+	width: 100%;
+	max-width: 24rem;
+	margin: auto auto 0;
+	padding-top: 1.2rem;
+}
+
+/* un titre seul au-dessus de son dessin : il se pose au milieu de la place qui reste */
+.titre + .dessin-bas {
+	margin-block: auto;
+}
+
+.histoire-titre .dessin {
+	width: clamp(10rem, 42vw, 15rem);
+	margin: 1rem auto 0;
+}
+
+.histoire-titre .prose {
+	font-size: clamp(1.35rem, 1.2rem + 0.5vw, 1.65rem);
+	line-height: 1.3;
+
+	& strong {
+		font-weight: 400;
+	}
+}
+
+@media (min-width: 900px) {
+	.quetes-dates {
+		display: none;
+	}
+
+	/* La pièce laisse voir le mont dont elle parle. */
+	.histoire .piece {
+		max-width: 62rem;
+		margin-left: 0;
+	}
+
+	.histoire-titre {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		column-gap: 3rem;
+		align-content: center;
+
+		& .titre {
+			align-self: end;
+			font-size: clamp(3.2rem, 5vw, 4.8rem);
+		}
+
+		& .dessin {
+			grid-row: 1 / span 2;
+			grid-column: 2;
+			align-self: center;
+			width: clamp(13rem, 19vw, 17rem);
+			margin: 0;
+		}
+	}
+
+	.deux-colonnes {
+		display: block;
+		column-gap: 3rem;
+		columns: 2;
+		font-size: 1.14rem;
+		line-height: 1.48;
+
+		& > * + * {
+			margin-top: 1.1rem;
+		}
+	}
+}
+
+/* ------------------------------------------------------------------ le haut des autres pages */
+
+.page {
+	padding-inline: var(--marge);
+}
+
+.entete {
+	display: flex;
+	align-items: center;
+	min-height: 74svh;
+	padding-block: calc(var(--barre) + 2.4rem) 3rem;
+}
+
+/* Un titre de salle suit : on doit voir la salle dès l'arrivée. */
+.entete:has(+ .bande > .titre-bande:first-child) {
+	min-height: 60svh;
+	padding-top: calc(var(--barre) + 3.6rem);
+}
+
+/* Un dessin posé sur la carte, en face du titre. */
+.entete-dessin {
+	width: min(24rem, 78vw);
+	margin: 1.5rem auto 0;
+}
+
+.entete-texte {
+	display: grid;
+	gap: 1.4rem;
+	justify-items: start;
+	max-width: min(100%, 47rem);
+}
+
+/* Le titre tient dans sa moitié d'écran : le lieu dessiné en face se voit entier. */
+@media (min-width: 900px) and (min-aspect-ratio: 9 / 10) {
+	.entete-texte {
+		max-width: min(50vw, 47rem);
+	}
+}
+
+.entete-adresse {
+	font-family: var(--lettre);
+	font-size: 1.2rem;
+}
+
+.titre-page {
+	font-size: clamp(3rem, 1.9rem + 4.6vw, 6.4rem);
+	line-height: 1;
+}
+
+.entete-phrase {
+	max-width: 32rem;
+	font-size: clamp(1.2rem, 1.1rem + 0.4vw, 1.4rem);
+	line-height: 1.45;
+}
+
+.entete-date {
+	color: var(--rouge);
+	font-family: var(--lettre);
+	font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem);
+	line-height: 1.2;
+
+	&::first-letter {
+		text-transform: uppercase;
+	}
+}
+
+.retour {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 2.75rem;
+	font-family: var(--lettre);
+	font-size: 1.12rem;
+
+	& .icone {
+		transform: scaleX(-1);
+	}
+
+	&:hover {
+		color: var(--rouge);
+	}
+}
+
+.bande {
+	display: grid;
+	gap: 5.5rem;
+	padding-block: 0 clamp(6rem, 14vh, 9rem);
+	scroll-margin-top: calc(var(--barre) + 4rem);
+}
+
+.titre-bande {
+	width: fit-content;
+	margin-bottom: -2.6rem;
+}
+
+.chapeau {
+	font-size: clamp(1.2rem, 1.1rem + 0.4vw, 1.38rem);
+}
+
+.affiche-entiere,
+.affiche-couchee {
+	width: 100%;
+	box-shadow:
+		0 0 0 1px rgb(62 38 26 / 0.25),
+		0.2rem 0.3rem 0.7rem rgb(62 38 26 / 0.25);
+}
+
+.affiche-entiere {
+	max-width: 27rem;
+	margin-inline: auto;
+}
+
+.liens {
+	display: grid;
+
+	& a {
+		display: inline-block;
+		padding-block: 0.45rem;
+		font-family: var(--lettre);
+		font-size: 1.25rem;
+	}
+
+	& a:hover {
+		color: var(--rouge);
+	}
+}
+
+.annee {
+	width: 100%;
+	border-bottom: 1px solid var(--filet);
+
+	& summary {
+		padding-block: 0.8rem;
+		font-family: var(--titre);
+		font-size: 2.2rem;
+		line-height: 1.2;
+		list-style: none;
+		cursor: pointer;
+	}
+
+	& summary::-webkit-details-marker {
+		display: none;
+	}
+
+	/* la flèche fine des boutons, à la place du triangle du navigateur */
+	& summary::before {
+		display: inline-block;
+		width: 0.32em;
+		height: 0.32em;
+		margin: 0 0.5em 0.16em 0.1em;
+		border: solid var(--rouge);
+		border-width: 2px 2px 0 0;
+		rotate: 45deg;
+		transition: rotate 0.25s;
+		content: "";
+	}
+
+	&[open] summary::before {
+		rotate: 135deg;
+	}
+
+	& .registre {
+		margin: 0 0 1.6rem;
+	}
+
+	/* sans l'année : elle est déjà au-dessus */
+	& .registre a {
+		grid-template-columns: 6.8rem minmax(0, 1fr);
+	}
+}
+
+.page-perdue .entete {
+	min-height: 100svh;
+}
+
+@media (min-width: 900px) {
+	.grille-six {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+	}
+
+	/* Quatre affiches ou moins : la salle se resserre autour d'elles. */
+	.grille-six:not(:has(> :nth-child(5))) {
+		grid-template-columns: repeat(auto-fit, minmax(0, 13rem));
+		justify-content: center;
+	}
+
+	.piece:has(> .salle > .grille-six:not(:has(> :nth-child(5)))) {
+		width: fit-content;
+		min-width: min(100%, 44rem);
+	}
+}
+
+/* ------------------------------------------------------------------ la carte des boissons */
+
+.page-carte {
+	--barre: 8.6rem;
+}
+
+/* Un petit plan de la taverne : des cases mitoyennes, comme les pièces au-dessous. */
+.mini-plan {
+	position: sticky;
+	top: 4.7rem;
+	z-index: 20;
+	width: fit-content;
+	max-width: 100%;
+	margin: 0 auto 4.5rem;
+
+	&::before {
+		position: absolute;
+		inset: -1.4rem -100vw -0.45rem;
+		background: #f3dfb6 url("/assets/v2/barre.webp") center / 62rem;
+		background-blend-mode: multiply;
+		border-bottom: 1.5px solid var(--encre);
+		box-shadow: 0 0.2rem 0.5rem rgb(62 38 26 / 0.35);
+		content: "";
+		opacity: 0;
+		transition: opacity 0.25s;
+	}
+
+	&[data-colle]::before {
+		opacity: 1;
+	}
+
+	&[data-colle] ul {
+		box-shadow: none;
+	}
+
+	& ul {
+		position: relative;
+		display: flex;
+		border: 3px solid var(--encre);
+		border-image: url("/assets/v2/filet.svg") 12 / 9px / 4px stretch;
+		background: var(--clair);
+		box-shadow: 0.15rem 0.3rem 0.8rem rgb(62 38 26 / 0.3);
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	& li + li {
+		border-left: 1.5px solid var(--encre);
+	}
+
+	& a {
+		display: grid;
+		align-items: center;
+		min-height: 2.9rem;
+		padding: 0.3rem 1.15rem 0.2rem;
+		font-family: var(--lettre);
+		font-size: 1.08rem;
+		white-space: nowrap;
+		transition:
+			background-color 0.3s,
+			color 0.3s;
+	}
+
+	& a:hover {
+		background: rgb(141 32 38 / 0.1);
+	}
+
+	& a[aria-current] {
+		background: var(--rouge);
+		color: #fffcee;
+	}
+}
+
+.rayon-tete {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 1rem;
+	width: 100%;
+	margin-bottom: 1.4rem;
+}
+
+.rayon-phrase {
+	margin-bottom: 1.4rem;
+}
+
+.liste {
+	display: grid;
+	gap: 0.2rem;
+}
+
+.produit {
+	padding-block: 0.75rem;
+
+	& + & {
+		border-top: 1px solid var(--filet);
+	}
+
+	&[data-epuise] :is(h3, .precision, .produit-texte, .produit-image) {
+		opacity: 0.72;
+	}
+}
+
+.produit-tete {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1rem;
+
+	& h3 {
+		font-family: var(--lettre);
+		font-size: 1.28rem;
+		font-weight: 400;
+		line-height: 1.2;
+	}
+}
+
+.prix {
+	display: flex;
+	flex: none;
+	gap: 0.4rem;
+	color: var(--rouge);
+	font-family: var(--lettre);
+	font-size: 1.22rem;
+	line-height: 1.2;
+	text-align: right;
+
+	& b {
+		font-weight: 400;
+		white-space: nowrap;
+	}
+
+	& :is(b, span:not(.muet)):not(:only-child) {
+		min-width: 5.6rem;
+	}
+}
+
+@media (min-width: 600px) {
+	.etiquette {
+		display: none;
+	}
+}
+
+.prix-legende {
+	color: var(--encre);
+	font-size: 1rem;
+}
+
+.precision {
+	font-size: 1.05rem;
+	line-height: 1.35;
+}
+
+.produit-texte {
+	margin-top: 0.35rem;
+	font-size: 1.1rem;
+	line-height: 1.45;
+}
+
+.produit-suite {
+	min-height: 2rem;
+	color: var(--rouge);
+	font-family: var(--lettre);
+	font-size: 1.08rem;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+/* Les colonnes prennent toute la largeur de la salle ; une dernière rangée incomplète commence à gauche. */
+.liste-dessinee {
+	--case: 17.5rem;
+	--dessin: 11rem;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--case)), 1fr));
+	gap: 2.4rem 2.6rem;
+
+	& .produit {
+		padding: 0;
+		border: 0;
+	}
+
+	& .produit-image {
+		display: grid;
+		place-items: end center;
+		height: var(--dessin);
+		margin-bottom: 0.7rem;
+	}
+
+	& .produit-image img {
+		width: auto;
+		max-width: 100%;
+		height: auto;
+		max-height: var(--dessin);
+		transition: transform 0.6s var(--glisse);
+	}
+}
+
+/* Six ou neuf verres : trois par rangée, plutôt qu'une dernière rangée à moitié vide. */
+@container (min-width: 57.7rem) {
+	.liste-dessinee:has(> :last-child:nth-child(3n):not(:nth-child(4n))) {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+[data-rayon="planches"] .liste-dessinee {
+	--case: 24rem;
+	--dessin: 6rem;
+}
+
+/* Quatre planches : deux et deux, plutôt que trois et une. */
+@container (min-width: 57.7rem) {
+	[data-rayon="planches"] .liste-dessinee:has(> :last-child:nth-child(4)) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+[data-rayon="shooters"] .liste-dessinee {
+	--case: 13rem;
+	--dessin: 7rem;
+
+	/* Seuls verres en couleurs : ils prennent l'encre des autres. */
+	& img {
+		filter: sepia(0.85) saturate(0.8);
+	}
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+	.produit-dessine:hover .produit-image img {
+		transform: translateY(-5px) rotate(-1.5deg);
+	}
+}
+
+/* Sur un téléphone, le dessin passe à côté du texte : la carte reste courte. */
+@media (max-width: 599px) {
+	.liste-dessinee {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.7rem;
+
+		& .produit-dessine {
+			display: grid;
+			grid-template-columns: 5.2rem minmax(0, 1fr);
+			column-gap: 1rem;
+			align-content: start;
+		}
+
+		& .produit-image {
+			grid-row: 1 / span 2;
+			align-self: center;
+			height: auto;
+			margin: 0;
+		}
+
+		& .produit-image img {
+			max-height: 4.8rem;
+		}
+
+		& .produit-dessine > :not(.produit-image) {
+			grid-column: 2;
+		}
+
+		& .produit-dessine > .produit-tete {
+			align-self: end;
+		}
+
+		& .produit-dessine > .produit-tete:last-child,
+		& .produit-dessine > .produit-tete:nth-last-child(2):not(:has(+ .precision)) {
+			grid-row: 1 / span 2;
+			align-self: center;
+		}
+
+		& .produit-dessine > .produit-repli {
+			grid-row: 3;
+			grid-column: 1 / -1;
+		}
+	}
+
+	/* Deux prix sur un petit écran : chacun porte sa mesure, sous le nom. */
+	.prix-legende {
+		display: none;
+	}
+
+	.produit-tete:has(.etiquette) {
+		flex-direction: column;
+		gap: 0.25rem;
+
+		& .prix {
+			gap: 1.4rem;
+		}
+
+		& .prix b {
+			min-width: 0;
+		}
+
+		& .etiquette {
+			color: var(--encre);
+		}
+	}
+}
+
+/* Sur deux colonnes, un dernier verre seul prend toute la rangée, son dessin à côté du texte. */
+@container (min-width: 37.6rem) and (max-width: 57.69rem) {
+	[data-rayon]:not([data-rayon="planches"], [data-rayon="shooters"])
+		.liste-dessinee
+		> .produit-dessine:last-child:nth-child(odd):not(:only-child) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		grid-template-rows: 1fr auto auto auto 1fr;
+		grid-column: 1 / -1;
+		column-gap: 2.6rem;
+
+		& .produit-image {
+			grid-row: 1 / -1;
+			margin: 0;
+		}
+
+		& > :not(.produit-image) {
+			grid-column: 2;
+		}
+
+		& > .produit-tete {
+			grid-row: 2;
+		}
+
+		& > .precision {
+			grid-row: 3;
+		}
+
+		& > .produit-repli {
+			grid-row: 4;
+		}
+	}
+}
+
+/* Sur un téléphone. */
+@media (max-width: 767px) {
+	/* Deux lignes de description, le reste à la demande : la carte se parcourt d'une traite. */
+	@media (scripting: enabled) {
+		.produit-texte:not([data-ouvert]) {
+			max-height: 2lh;
+			overflow: hidden;
+		}
+	}
+
+	.produit-repli[data-coupe] {
+		position: relative;
+
+		/* La seconde ligne s'efface pour laisser sa fin au bouton. */
+		& .produit-texte {
+			mask:
+				linear-gradient(#000 0 0) 0 0 / 100% 1lh no-repeat,
+				linear-gradient(90deg, #000 calc(100% - 9rem), transparent calc(100% - 6.2rem)) 0 100% / 100% 1lh no-repeat;
+		}
+
+		& .produit-suite {
+			position: absolute;
+			right: 0;
+			bottom: -0.35rem;
+		}
+	}
+}
+
+/* Sur un téléphone et une tablette. */
+@media (max-width: 899px) {
+	/* La dernière case s'efface au bord : on voit qu'il y en a d'autres. */
+	.mini-plan {
+		width: auto;
+		margin-inline: calc(var(--marge) * -0.5) calc(var(--marge) * -1);
+
+		& ul {
+			border-right: 0;
+		}
+
+		/* un voile du même papier : rien ne se lit au travers, et il s'en va à la dernière case */
+		&::after {
+			position: absolute;
+			inset: 4px 0 4px auto;
+			width: 3.4rem;
+			background: linear-gradient(90deg, transparent, var(--clair) 85%);
+			content: "";
+			pointer-events: none;
+			transition: opacity 0.25s;
+		}
+
+		&[data-fin]::after {
+			opacity: 0;
+		}
+	}
+}
+
+.mention {
+	width: fit-content;
+	margin: -2rem auto 0;
+	text-align: center;
+}
+
+.invitation {
+	align-items: center;
+	text-align: center;
+
+	& .boutons {
+		justify-content: center;
+	}
+}
+
+/* Sur une tablette, les cases se serrent pour tenir toutes. */
+@media (min-width: 700px) and (max-width: 899px) {
+	.mini-plan {
+		width: fit-content;
+		margin-inline: auto;
+
+		& ul {
+			border-right: 3px solid var(--encre);
+		}
+
+		&::after {
+			display: none;
+		}
+
+		& a {
+			padding-inline: 0.72rem;
+			font-size: 1rem;
+		}
+	}
+}
+
+/* ------------------------------------------------------------------ le duel */
+
+/* Les deux créations se font face, en pleine largeur, à même la carte. */
+.arene {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 2.6rem clamp(1.2rem, 7vw, 7rem);
+	width: 100%;
+	max-width: 80rem;
+	margin-inline: auto;
+}
+
+.champion {
+	display: grid;
+	gap: clamp(1.4rem, 3vw, 2.4rem);
+	align-content: start;
+	justify-items: center;
+	text-align: center;
+
+	& > .pose {
+		--tourne: 2.2deg;
+		width: 100%;
+		max-width: 32rem;
+	}
+
+	& + .champion > .pose {
+		--tourne: -2.2deg;
+	}
+}
+
+.champion-texte {
+	display: grid;
+	justify-items: center;
+}
+
+.champion-nom {
+	margin-bottom: 0.5rem;
+	font-size: clamp(1.9rem, 1.6rem + 1.4vw, 2.9rem);
+}
+
+.points {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: center;
+	gap: 0.2rem 0.6rem;
+	font-family: var(--lettre);
+	font-size: 1.3rem;
+
+	& b {
+		color: var(--rouge);
+		font-family: var(--titre);
+		font-size: clamp(3.4rem, 2.8rem + 2vw, 5rem);
+		font-weight: 400;
+		line-height: 1;
+	}
+}
+
+.etoiles {
+	font-family: var(--lettre);
+	font-size: 1.2rem;
+
+	& span {
+		color: var(--rouge);
+		letter-spacing: 0.12em;
+	}
+}
+
+.ingredients {
+	margin-top: 1.1rem;
+	line-height: 1.55;
+}
+
+.jauge {
+	grid-column: 1 / -1;
+}
+
+.jauge-barre {
+	display: grid;
+	width: 100%;
+	border: 3px solid var(--encre);
+	border-image: url("/assets/v2/filet.svg") 12 / 9px / 4px stretch;
+	font-family: var(--lettre);
+	font-size: 1.15rem;
+	line-height: 2.6rem;
+
+	& span {
+		padding-inline: 1rem;
+		background: var(--rouge);
+		color: #fffcee;
+	}
+
+	& span + span {
+		background: var(--encre);
+		text-align: right;
+	}
+}
+
+/* ------------------------------------------------------------------ ludothèque */
+
+@media (min-width: 900px) {
+	/* L'image reste en vue le temps de lire le texte d'à côté. */
+	.piece[data-colonnes] .affiche-entiere:only-child {
+		position: sticky;
+		top: calc(var(--barre) + 1rem);
+	}
+}
+
+/* ------------------------------------------------------------------ posé sur la carte, sans murs */
+
+.pose {
+	--tourne: -1.8deg;
+	display: block;
+	height: auto;
+	border: 0.55rem solid #fbf4e2;
+	background: #fbf4e2;
+	box-shadow:
+		0 0 0 1px rgb(62 38 26 / 0.3),
+		0.3rem 0.5rem 0.9rem rgb(62 38 26 / 0.3),
+		0.9rem 1.6rem 2.6rem rgb(62 38 26 / 0.22);
+	rotate: var(--tourne);
+
+	&[data-cote="est"] {
+		--tourne: 1.6deg;
+	}
+}
+
+/* Une épingle à tête rouge, et son ombre. */
+.pose-epinglee {
+	position: relative;
+	--tourne: 2deg;
+	border-width: 0.8rem 0.8rem 2.6rem;
+
+	&::before {
+		position: absolute;
+		top: -1.7rem;
+		left: 50%;
+		width: 1.5rem;
+		height: 1.5rem;
+		border-radius: 50%;
+		background: radial-gradient(circle at 34% 30%, #d9666b, var(--rouge) 46%, #5e1217);
+		box-shadow: 0.35rem 0.6rem 0.4rem rgb(62 38 26 / 0.45);
+		content: "";
+	}
+}
+
+.epingle {
+	display: grid;
+	gap: 2.8rem;
+	justify-items: start;
+	width: 100%;
+
+	& .titre {
+		font-size: clamp(3rem, 1.9rem + 4.2vw, 6rem);
+	}
+
+	& .pose {
+		justify-self: center;
+		width: min(100%, 34rem);
+	}
+}
+
+.jeu {
+	display: grid;
+	gap: 2.2rem;
+	width: 100%;
+	max-width: 80rem;
+	margin-inline: auto;
+
+	& > .pose {
+		width: min(100%, 34rem);
+		justify-self: center;
+	}
+}
+
+.jeu-texte {
+	display: grid;
+	align-content: center;
+	justify-items: start;
+	max-width: 38rem;
+
+	& .titre {
+		margin-bottom: 1.2rem;
+	}
+
+	& .boutons {
+		margin-top: 1.7rem;
+	}
+}
+
+@media (min-width: 900px) {
+	.epingle {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 34rem);
+		gap: 5vw;
+		align-items: center;
+	}
+
+	.jeu {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 6vw;
+		align-items: center;
+	}
+
+	.jeu-inverse {
+		& > .pose {
+			grid-area: 1 / 2;
+		}
+
+		& > .jeu-texte {
+			grid-area: 1 / 1;
+			justify-self: end;
+		}
+	}
+}
+
+.reperes {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.6rem 2rem;
+	margin-bottom: 1.5rem;
+	font-family: var(--lettre);
+
+	& dt {
+		color: var(--rouge);
+		font-size: 1.05rem;
+	}
+
+	& dd {
+		font-size: 1.2rem;
+	}
+}
+
+/* ------------------------------------------------------------------ réservation */
+
+.piece[data-colonnes] > .porte.porte {
+	padding: 0;
+
+	& a {
+		display: grid;
+		gap: 0.5rem;
+		justify-items: center;
+		align-content: center;
+		width: 100%;
+		min-height: 17rem;
+		padding: 2.4rem 2.6rem 2rem;
+		text-align: center;
+		transition:
+			background-color 0.35s,
+			color 0.35s;
+	}
+
+	& .icone {
+		margin-bottom: 0.5rem;
+		stroke: var(--rouge);
+		stroke-width: 1.2;
+		transition: transform 0.5s var(--glisse);
+	}
+
+	& .bouton {
+		order: 3;
+		margin-top: 0.7rem;
+		text-wrap: balance;
+	}
+
+	& .porte-detail {
+		font-size: 1.24rem;
+	}
+
+	& a:hover {
+		background: rgb(141 32 38 / 0.07);
+	}
+
+	& a:hover .bouton {
+		background: var(--encre);
+		color: #fffcee;
+	}
+
+	& a:hover .icone {
+		transform: translateY(-4px);
+	}
+}
+
+@media (max-width: 899px) {
+	.piece[data-colonnes] > .porte.porte a {
+		grid-template-columns: auto 1fr;
+		gap: 0.2rem 1.1rem;
+		justify-items: start;
+		min-height: 7rem;
+		padding: 1.4rem;
+		text-align: left;
+	}
+
+	.piece[data-colonnes] > .porte.porte .icone {
+		grid-row: 1 / span 2;
+		width: 44px;
+		margin: 0;
+	}
+
+	.piece[data-colonnes] > .porte.porte .bouton {
+		order: 0;
+		margin: 0;
+	}
+}
+
+/* ------------------------------------------------------------------ contact et horaires */
+
+.horaires {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 1.24rem;
+
+	& tr + tr {
+		border-top: 1px solid var(--filet);
+	}
+
+	& :is(th, td) {
+		padding-block: 0.6rem 0.45rem;
+		font-weight: 400;
+		text-align: left;
+	}
+
+	& th {
+		font-family: var(--lettre);
+		text-transform: capitalize;
+	}
+
+	& td {
+		text-align: right;
+	}
+
+	& [data-aujourdhui] {
+		color: var(--rouge);
+	}
+
+	& [data-aujourdhui] td {
+		font-weight: 700;
+	}
+}
+
+.exceptions {
+	display: grid;
+	gap: 0.3rem;
+	margin-top: 1.4rem;
+	color: var(--rouge);
+}
+
+.adresse {
+	margin-bottom: 1.3rem;
+	font-family: var(--lettre);
+	font-size: clamp(1.4rem, 1.25rem + 0.5vw, 1.75rem);
+	line-height: 1.3;
+}
+
+.adresse-suite {
+	margin-top: 1.2rem;
+}
+
+.voies {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+	gap: 0.3rem 1.5rem;
+	width: 100%;
+	margin-bottom: 1.8rem;
+
+	& a {
+		display: flex;
+		align-items: center;
+		gap: 0.8rem;
+		min-height: 3rem;
+		font-family: var(--lettre);
+		font-size: 1.2rem;
+		overflow-wrap: anywhere;
+	}
+
+	& .icone {
+		stroke: var(--rouge);
+	}
+
+	& a:hover {
+		color: var(--rouge);
+	}
+}
+
+.salle-dessin {
+	gap: 2rem;
+	align-items: center;
+	justify-content: center;
+}
+
+.mentions .article + .article,
+.mentions h2 {
+	margin-top: 1rem;
+}
+
+/* ------------------------------------------------------------------ petits écrans et écrans hauts */
+
+/* Téléphone couché : des boutons plus petits laissent sa place à la taverne. */
+@media (max-height: 480px) and (min-aspect-ratio: 9 / 10) {
+	.heros-texte .bouton {
+		min-height: 2.75rem;
+		padding-inline: 0.9rem;
+		font-size: 0.9rem;
+	}
+}
+
+@media (min-width: 900px) {
+	.entete-dessin {
+		width: clamp(20rem, 34vw, 34rem);
+		margin: 0 4vw 0 auto;
+	}
+}
+
+@media (max-width: 899px) {
+	.entete:has(.entete-dessin) {
+		flex-direction: column;
+		min-height: 0;
+	}
+}
+
+@media (max-width: 767px), (max-aspect-ratio: 9 / 10) {
+	/* Titre en haut, taverne au milieu, boutons en bas : la carte garde le centre de l'écran. */
+	.heros {
+		align-items: flex-start;
+		min-height: 112svh;
+		padding-block: 6.2rem 12svh;
+	}
+
+	.heros-texte {
+		width: 100%;
+		text-align: center;
+	}
+
+	.heros-titre {
+		width: auto;
+		font-size: min(13vw, 8.5svh, 6rem);
+		text-wrap: balance;
+	}
+
+	.heros-boutons {
+		flex-direction: column;
+		gap: 0.4rem;
+	}
+
+	.etape {
+		padding-block: 12svh 8svh;
+	}
+
+	.quetes {
+		padding-top: 5svh;
+	}
+
+	.quetes-titre {
+		margin-bottom: 9svh;
+	}
+
+	.histoire {
+		padding-top: 20svh;
+	}
+
+	.entete {
+		align-items: flex-start;
+		min-height: 78svh;
+	}
+
+	.page-perdue .entete {
+		min-height: 100svh;
+	}
+}
+
+/* Téléphone court (barres du navigateur affichées) : le texte se resserre pour laisser voir la taverne dessous. */
+@media (max-width: 767px) and (max-height: 760px) and (orientation: portrait) {
+	.heros {
+		padding-top: 5.2rem;
+	}
+
+	.heros-accroche {
+		margin-block: 0.7rem 0.6rem;
+		font-size: 1.2rem;
+	}
+
+	.heros-boutons {
+		gap: 0.1rem;
+	}
+}

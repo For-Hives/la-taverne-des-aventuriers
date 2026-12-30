@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, v2]
 
 permissions:
   contents: read
@@ -12,70 +12,90 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# « verifier » et « e2e-visuel » gardent leur nom : le ruleset de main les exige.
 jobs:
   verifier:
     name: verifier
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      # Même version que la production, une base jetable par passage.
+      postgres:
+        image: postgres:18.6
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5543:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 3s --health-retries 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      # Même couple que la production (Coolify, Railpack) : Node de .node-version, que Railpack lit aussi
-      # (aucune variable de version dans Coolify), pnpm 12 (engines.pnpm de package.json).
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
-        with:
-          version: 12.31.0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version-file: .node-version
-          cache: pnpm
+          node-version-file: .nvmrc
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
       - name: Installation figée
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
+      - name: Lint et mise en forme
+        run: bun run lint:ci
       - name: Types
-        run: pnpm exec tsc --noEmit
-      - name: Lint
-        run: pnpm exec biome ci
-      - name: Build contre le faux PocketBase
-        run: pnpm build:ci
-      - name: Tests unitaires, d'intégration et de fumée
-        run: pnpm test
-      # Test de bout en bout du plan du site (scripts/tests/e2e-plan-du-site.mjs), sur le même build que le test de
-      # fumée : Chromium de la version de playwright du lockfile.
-      - name: Navigateur pour le test du plan du site
-        run: pnpm exec playwright install --with-deps chromium
-      - name: Test de bout en bout du plan du site
-        run: pnpm test:e2e
+        run: bun run tsc
+      - name: Tests unitaires
+        run: bun run test
+      - name: Migrations, contenu et raccourcis de l'admin, sur une vraie base
+        run: bun run test:integration
+      # un champ ajouté sans sa migration passerait en local et casserait la production
+      - name: Le schéma et les types suivent la configuration
+        run: |
+          bun run migration oubliee --skip-empty
+          bun run payload:types
+          bun run payload:importmap
+          test -z "$(git status --porcelain)" || { git status --short; echo "::error::Lancer « bun run migration <nom> », « payload:types » et « payload:importmap », puis valider les fichiers."; exit 1; }
 
-  # Tests e2e de toutes les pages dans l'image Docker officielle de Playwright, la même que scripts/visuel-docker.sh.
-  # VISUEL ajoute la comparaison au pixel près (visuel.spec.ts) : toute capture différente bloque, sauf celle de
-  # /evenements, instable d'un passage à l'autre. Elle se lance à la main avec pnpm test:visuel:docker.
-  # Le ruleset de main exige ce job par son nom.
-  # Garder la version de l'image égale à celle de @playwright/test dans package.json (un seul groupe Renovate).
-  # L'image est épinglée par empreinte (tag@sha256) : un tag republié ne change pas ce qui tourne ici.
-  # Renovate met à jour le tag et l'empreinte ensemble.
+  # Chaque page en grand et sur téléphone, la porte, et les gestes de l'équipe dans l'admin, sur le site construit.
+  # La version de l'image reste égale à celle de @playwright/test (un seul groupe Renovate) ; elle est épinglée par
+  # empreinte, donc une étiquette republiée ne change pas ce qui tourne ici.
   e2e-visuel:
     name: e2e-visuel
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
       options: --ipc=host --init
+    services:
+      postgres:
+        image: postgres:18.6
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      BASE_ESSAI: postgres://postgres@postgres:5432/postgres
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          version: 12.31.0
+          node-version-file: .nvmrc
+      # setup-bun décompresse Bun avec unzip, absent de l'image de Playwright
+      - name: unzip
+        run: apt-get update && apt-get install -y --no-install-recommends unzip
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
       - name: Installation figée
-        run: pnpm install --frozen-lockfile
-      - name: Build sur l'instantané des données (date figée)
-        run: node scripts/instantane/avec-instantane.mjs node_modules/.bin/next build
-      - name: Tests e2e, SEO et visuels (sauf la capture de /evenements)
-        run: node_modules/.bin/playwright test --grep-invert "visuel evenements"
+        run: bun install --frozen-lockfile
+      - name: Construction
+        run: bun run build:app
+      - name: Tests dans le navigateur
+        run: bun run test:e2e
         env:
-          VISUEL: 1
+          # la carte dessinée occupe un cœur par navigateur
+          E2E_WORKERS: 2
+          # root dans l'image : Chromium et Playwright y attendent ce dossier
+          HOME: /root
       - name: Rapport en cas d'échec
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -85,3 +105,29 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 14
+
+  # L'image que Coolify construira : la même recette, sur une base vide, puis le site démarre et répond.
+  image:
+    name: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.6
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      BASE: postgres://postgres@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Construction, migrations et contenu compris
+        run: docker build --network host --build-arg DATABASE_URI="$BASE" --build-arg PAYLOAD_SECRET=essai -t taverne .
+      - name: Le site démarre et répond
+        run: |
+          docker run -d --name taverne --network host -e DATABASE_URI="$BASE" -e PAYLOAD_SECRET=essai -e SITE_OUVERT=1 -e IMAGES_LOCALES=1 taverne
+          for _ in $(seq 30); do curl -fs http://127.0.0.1:3000/api/health && break; sleep 1; done
+          curl -fsS http://127.0.0.1:3000/carte | grep -q 'Feu du Dragon' || { docker logs taverne; exit 1; }

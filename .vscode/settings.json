@@ -1,6 +1,8 @@
 {
-	"editor.formatOnSave": true,
 	"editor.defaultFormatter": "biomejs.biome",
+	"editor.formatOnSave": true,
+	"editor.formatOnPaste": true,
+	"editor.formatOnType": false,
 	"editor.codeActionsOnSave": {
 		"quickfix.biome": "explicit",
 		"source.organizeImports.biome": "explicit"
@@ -8,10 +10,10 @@
 	"[javascript]": {
 		"editor.defaultFormatter": "biomejs.biome"
 	},
-	"[javascriptreact]": {
+	"[typescript]": {
 		"editor.defaultFormatter": "biomejs.biome"
 	},
-	"[typescript]": {
+	"[javascriptreact]": {
 		"editor.defaultFormatter": "biomejs.biome"
 	},
 	"[typescriptreact]": {
@@ -23,11 +25,5 @@
 	"[jsonc]": {
 		"editor.defaultFormatter": "biomejs.biome"
 	},
-	"files.eol": "\n",
-	"files.insertFinalNewline": true,
-	"files.trimTrailingWhitespace": true,
-	"[css]": {
-		"editor.defaultFormatter": "esbenp.prettier-vscode"
-	}
+	"biome.lspBin": "./node_modules/.bin/biome"
 }
-

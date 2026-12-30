@@ -1,0 +1,490 @@
+/* Les couleurs et les lettres de la taverne : parchemin, encre brune, rouge des capitales. */
+
+:root {
+	--papier: #e1c698;
+	--clair: #faf0db;
+	--encre: #43200f;
+	--noir: #2a140a;
+	--rouge: #8d2026;
+	--filet: rgb(92 54 26 / 0.34);
+	--marge: max(1.25rem, 6.5vw, (100vw - 88rem) / 2);
+	/* Dans la lettre des titres, un 3 se lit B et un 1 se lit l : les chiffres prennent ceux du texte. */
+	--titre: var(--police-chiffres-titre), var(--police-titre), serif;
+	--lettre: var(--police-chiffres), var(--police-lettre), serif;
+	--texte: var(--police-texte), "Cardo en attendant", Georgia, serif;
+	--glisse: cubic-bezier(0.2, 0.7, 0.2, 1);
+	/* hauteur de la barre du haut, pour les ancres */
+	--barre: 5.4rem;
+}
+
+/* Arial aux mesures de Cardo : quand la vraie lettre arrive, aucune ligne ne bouge. */
+@font-face {
+	font-family: "Cardo en attendant";
+	src: local("Arial");
+	ascent-override: 103.42%;
+	descent-override: 37.99%;
+	line-gap-override: 0%;
+	size-adjust: 95.74%;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+html {
+	overflow-x: clip;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+	scroll-padding-top: calc(var(--barre) + 1rem);
+	scrollbar-color: #582615 #f2edd3;
+	scrollbar-width: thin;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		scroll-behavior: smooth;
+	}
+}
+
+body {
+	position: relative;
+	min-height: 100svh;
+	background: var(--papier);
+	color: var(--encre);
+	font-family: var(--texte);
+	font-size: 1.16rem;
+	line-height: 1.5;
+	overflow-x: clip;
+	-webkit-font-smoothing: antialiased;
+}
+
+img,
+svg,
+iframe {
+	display: block;
+	max-width: 100%;
+}
+
+img {
+	height: auto;
+}
+
+ul,
+ol {
+	list-style: none;
+}
+
+a {
+	color: inherit;
+	text-decoration: none;
+}
+
+button {
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+address {
+	font-style: normal;
+}
+
+:focus-visible {
+	outline: 3px solid var(--encre);
+	outline-offset: 3px;
+}
+
+/* Une salle entière qui est un lien : le contour reste dans ses murs. */
+.salle > a:first-child:last-child:not(.bouton):focus-visible,
+a.salle:focus-visible {
+	outline-color: var(--rouge);
+	outline-offset: -1.4rem;
+}
+
+::selection {
+	background: var(--rouge);
+	color: #fffcee;
+}
+
+[hidden] {
+	display: none !important;
+}
+
+fieldset {
+	border: 0;
+}
+
+/* Lu par un lecteur d'écran, jamais affiché. */
+.muet {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.evitement {
+	position: fixed;
+	top: 0;
+	left: 1rem;
+	z-index: 100;
+	padding: 0.8rem 1.2rem;
+	background: var(--encre);
+	color: #fffcee;
+	font-family: var(--lettre);
+	transform: translateY(-110%);
+
+	&:focus {
+		transform: none;
+	}
+}
+
+/* ------------------------------------------------------------------ titres et textes */
+
+.titre {
+	font-family: var(--titre);
+	font-size: clamp(2.7rem, 2rem + 2.4vw, 4.2rem);
+	font-weight: 400;
+	line-height: 1.1;
+	text-wrap: balance;
+	overflow-wrap: break-word;
+
+	& .apostrophe {
+		margin-left: 0.1em;
+	}
+
+	& .emoji {
+		margin-left: 0.2em;
+		font-size: 0.62em;
+		vertical-align: 0.12em;
+	}
+}
+
+.rouge {
+	color: var(--rouge);
+}
+
+.accroche {
+	color: var(--rouge);
+	font-family: var(--lettre);
+	font-size: clamp(1.3rem, 1.15rem + 0.5vw, 1.65rem);
+	line-height: 1.3;
+	text-wrap: balance;
+}
+
+/* Les émojis de l'admin sont dessinés au trait, à l'encre du texte (Noto Emoji), au lieu de leurs couleurs vives. */
+.emoji {
+	font-family: var(--police-emoji), sans-serif;
+	font-weight: 400;
+	font-variant-emoji: text;
+	white-space: nowrap;
+}
+
+.icone {
+	flex: none;
+	fill: none;
+	stroke: currentcolor;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 1.8;
+}
+
+.bouton {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.7rem;
+	min-height: 3.1rem;
+	padding: 0.65rem 1.4rem 0.6rem;
+	border: 3px solid var(--encre);
+	/* Filet tiré à la plume : les traits se croisent aux angles et ne sont jamais tout à fait droits. */
+	border-image: url("/assets/v2/filet.svg") 12 / 9px / 4px stretch;
+	background: #fffcee;
+	color: var(--encre);
+	font-family: var(--lettre);
+	font-size: clamp(1rem, 0.94rem + 0.3vw, 1.2rem);
+	line-height: 1.1;
+	transition:
+		background-color 0.3s,
+		color 0.3s;
+}
+
+.bouton-plein {
+	background: var(--rouge);
+	color: #fffcee;
+}
+
+.bouton-encre {
+	background: var(--encre);
+	color: #fffcee;
+}
+
+.lien {
+	padding-block: 0.7rem;
+	background: linear-gradient(currentcolor, currentcolor) 0 calc(100% - 0.55rem) / 100% 1.5px no-repeat;
+	font-family: var(--lettre);
+	font-size: clamp(1rem, 0.94rem + 0.3vw, 1.2rem);
+	line-height: 1.2;
+	transition:
+		background-size 0.45s var(--glisse),
+		color 0.3s;
+}
+
+@media (hover: hover) {
+	.bouton:hover {
+		background: var(--encre);
+		color: #fffcee;
+	}
+
+	.bouton-encre:hover {
+		background: var(--rouge);
+	}
+
+	.lien:hover {
+		background-size: 0 1.5px;
+		background-position-x: 100%;
+		color: var(--rouge);
+	}
+}
+
+.boutons {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.8rem 1rem;
+}
+
+/* ------------------------------------------------------------------ textes de l'éditeur */
+
+.prose {
+	display: grid;
+	gap: 1.15rem;
+	font-size: clamp(1.14rem, 1.08rem + 0.18vw, 1.24rem);
+	line-height: 1.56;
+
+	& strong {
+		font-weight: 700;
+	}
+
+	& :is(ul, ol) {
+		display: grid;
+		gap: 0.5rem;
+	}
+
+	& ul li {
+		position: relative;
+		padding-left: 1.6rem;
+	}
+
+	/* une puce comme un dé posé sur la pointe */
+	& ul li::before {
+		position: absolute;
+		top: 0.56em;
+		left: 0.25rem;
+		width: 0.5rem;
+		height: 0.5rem;
+		border: 1.6px solid var(--rouge);
+		content: "";
+		transform: rotate(45deg);
+	}
+
+	& ol {
+		padding-left: 1.4rem;
+		list-style: decimal;
+	}
+
+	& :is(h2, h3, h4) {
+		color: var(--rouge);
+		font-family: var(--lettre);
+		font-size: 1.3em;
+		font-weight: 400;
+		line-height: 1.2;
+	}
+
+	& a {
+		color: var(--rouge);
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.18em;
+	}
+
+	& img {
+		margin-inline: auto;
+	}
+
+	& blockquote {
+		padding-left: 1.2rem;
+		border-left: 2px solid var(--rouge);
+	}
+}
+
+/* Un paragraphe qui commence en gras porte son titre. */
+.articles {
+	gap: 1.9rem;
+
+	& .article {
+		display: grid;
+		gap: 0.8rem;
+		align-content: start;
+	}
+
+	& .bloc-titre strong:first-of-type {
+		display: block;
+		margin-bottom: 0.3em;
+		color: var(--rouge);
+		font-family: var(--lettre);
+		font-size: 1.16em;
+		font-weight: 400;
+		line-height: 1.2;
+	}
+
+	& .bloc-titre strong + br {
+		display: none;
+	}
+}
+
+.video {
+	position: relative;
+	display: grid;
+	width: 100%;
+	max-width: 18rem;
+	aspect-ratio: 9 / 14;
+	margin-inline: auto;
+	border: 3px solid var(--encre);
+	border-image: url("/assets/v2/filet.svg") 12 / 9px / 4px stretch;
+	background: rgb(92 54 26 / 0.1) url("/assets/dessins/tablee.webp") center 88% / 86% no-repeat;
+	background-blend-mode: multiply;
+	overflow: hidden;
+
+	& iframe {
+		width: 100%;
+		height: 100%;
+		border: 0;
+	}
+
+	& button {
+		display: grid;
+		gap: 0.35rem;
+		position: relative;
+		align-content: end;
+		justify-items: center;
+		padding: 1rem 1rem 1.6rem;
+		color: #fffcee;
+		font-family: var(--lettre);
+		font-size: 1.25rem;
+		text-shadow: 0 1px 6px rgb(42 20 10 / 0.9);
+	}
+
+	/* L'image de la vidéo, passée à l'encre brune comme le reste du site ; elle reprend ses couleurs sous la main. */
+	& img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		filter: sepia(0.75) contrast(0.95);
+		transition: filter 0.5s;
+	}
+
+	& button::after {
+		position: absolute;
+		inset: 40% 0 0;
+		background: linear-gradient(transparent, rgb(42 20 10 / 0.8));
+		content: "";
+	}
+
+	& button > :not(img) {
+		position: relative;
+		z-index: 1;
+	}
+
+	& button:hover img {
+		filter: none;
+	}
+
+	& small {
+		font-family: var(--texte);
+		font-size: 0.95rem;
+	}
+
+	& path {
+		fill: #fffcee;
+		stroke: var(--rouge);
+		stroke-linejoin: round;
+		stroke-width: 2.6;
+		transition: fill 0.3s;
+	}
+
+	& path.plein {
+		fill: var(--rouge);
+	}
+
+	& button:hover path {
+		fill: var(--rouge);
+	}
+
+	& button:hover path.plein {
+		fill: #fffcee;
+		stroke: #fffcee;
+	}
+}
+
+/* ------------------------------------------------------------------ ouvert ou fermé */
+
+.etat {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 0.6rem;
+	align-items: baseline;
+	font-size: 1.1rem;
+	line-height: 1.35;
+
+	& b {
+		font-family: var(--lettre);
+		font-size: 1.15em;
+		font-weight: 400;
+	}
+
+	/* une chandelle : allumée quand c'est ouvert */
+	& b::before {
+		display: inline-block;
+		width: 0.62em;
+		height: 0.62em;
+		margin-right: 0.45em;
+		border: 1.8px solid var(--encre);
+		border-radius: 50% 50% 50% 0;
+		content: "";
+		transform: rotate(-45deg);
+		transform-origin: 50% 60%;
+	}
+
+	&[data-ouvert] b::before {
+		border-color: var(--rouge);
+		background: #e79a2f;
+	}
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+	.encre {
+		opacity: 0;
+		transition: opacity 1.1s ease-out;
+		/* si le JavaScript ne vient pas, le texte vient quand même */
+		animation: apparaitre 0.6s 4s forwards;
+	}
+
+	.encre[data-vu] {
+		opacity: 1;
+	}
+}
+
+@keyframes apparaitre {
+	to {
+		opacity: 1;
+	}
+}

@@ -1,0 +1,359 @@
+/* La barre du haut : une bande du même parchemin, plus sombre que les pièces, au bord irrégulier. */
+
+.barre {
+	position: sticky;
+	top: 0;
+	z-index: 50;
+	height: 0;
+}
+
+.barre-feuille {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	height: 4.6rem;
+	padding-inline: max(1.1rem, var(--marge) - 2rem);
+	filter: drop-shadow(0 0.15rem 0.35rem rgb(62 38 26 / 0.5));
+
+	&::before {
+		position: absolute;
+		inset: -8px -8px -5px;
+		z-index: -1;
+		background: #f6dfb2 url("/assets/v2/barre.webp") center / 62rem;
+		background-blend-mode: multiply;
+		clip-path: var(--dechire);
+		content: "";
+	}
+
+	& > .bouton {
+		min-height: 2.75rem;
+		margin-left: auto;
+		padding: 0.4rem 1rem;
+	}
+}
+
+.barre-logo img {
+	width: 5.3rem;
+	height: auto;
+	/* Le logo, gris et fin, est encré comme le reste de la carte. */
+	filter: brightness(0.3) sepia(0.6) contrast(1.5);
+}
+
+.barre-liens {
+	display: none;
+
+	& ul {
+		display: flex;
+		gap: clamp(1.4rem, 3vw, 3.4rem);
+	}
+
+	& a {
+		position: relative;
+		display: block;
+		padding-block: 0.7rem;
+		font-family: var(--lettre);
+		font-size: 1.14rem;
+	}
+
+	/* le trait de plume sous la page où l'on est, et sous la main */
+	& a::after {
+		position: absolute;
+		inset: auto -0.2rem 0.45rem;
+		height: 2px;
+		background: var(--rouge);
+		content: "";
+		transform: scaleX(0) rotate(-0.4deg);
+		transform-origin: 0 50%;
+		transition: transform 0.35s var(--glisse);
+	}
+
+	& a:hover::after,
+	& a[aria-current]::after {
+		transform: scaleX(1) rotate(-0.4deg);
+	}
+}
+
+.barre-menu {
+	display: flex;
+	align-items: center;
+	gap: 0.55rem;
+	min-height: 2.9rem;
+	padding-left: 0.4rem;
+	font-family: var(--lettre);
+	font-size: 1.15rem;
+
+	/* très petit écran : le dessin seul, le mot reste dit aux lecteurs d'écran */
+	@media (max-width: 359px) {
+		& span {
+			position: absolute;
+			clip-path: inset(50%);
+		}
+	}
+}
+
+@media (min-width: 1100px) {
+	.barre-liens {
+		display: block;
+	}
+
+	.barre-feuille > .bouton {
+		margin-left: 0;
+		padding-inline: 1.5rem;
+	}
+
+	.barre-feuille > .barre-menu {
+		display: none;
+	}
+}
+
+/* ------------------------------------------------------------------ le menu ouvert, sur petit écran : le plan de la taverne */
+
+.volet {
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	max-height: none;
+	padding: 0 var(--marge) 1.6rem;
+	border: 0;
+	background: var(--papier) url("/assets/images/bg_texture.webp") center / 74rem;
+	color: var(--encre);
+
+	&[open] {
+		display: flex;
+		flex-direction: column;
+	}
+
+	& nav {
+		width: 100%;
+		max-width: 60rem;
+		margin: auto;
+		padding-block: 4.4rem 2.6rem;
+	}
+
+	& .piece {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	& .salle {
+		height: clamp(7.8rem, 17.5svh, 12rem);
+		padding: 1.4rem 0.9rem 0.8rem 1.1rem;
+		font-size: clamp(1.45rem, 1.1rem + 1.7vw, 2.3rem);
+		line-height: 1;
+		transition: color 0.25s;
+	}
+
+	/* toutes les salles commencent à la même hauteur */
+	& .salle + .salle {
+		padding-top: 1.4rem;
+	}
+
+	/* Salles en nombre impair : la première prend toute la largeur. */
+	& .salle:nth-last-child(odd):nth-child(2) {
+		grid-column: 1 / -1;
+	}
+
+	& .dessin {
+		position: absolute;
+		right: 1rem;
+		bottom: 0.6rem;
+		width: auto;
+		height: 52%;
+		transition: transform 0.6s var(--glisse);
+	}
+
+	& .salle:nth-last-child(odd):nth-child(2) .dessin {
+		right: 1.6rem;
+		height: 78%;
+	}
+
+	& .salle:is([aria-current], :hover) {
+		color: var(--rouge);
+	}
+
+	& .salle > .titre {
+		position: relative;
+		z-index: 1;
+		margin: 0;
+		font-size: inherit;
+		line-height: inherit;
+	}
+
+	& .salle[aria-current] > .titre {
+		text-decoration: underline;
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.22em;
+	}
+}
+
+@media (min-width: 700px) {
+	.volet {
+		& .piece {
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+		}
+
+		& .salle,
+		& .salle:nth-last-child(odd):nth-child(2) {
+			grid-column: span 2;
+			height: clamp(9rem, 25svh, 15rem);
+			padding: 2.2rem 1.3rem 1.1rem 1.7rem;
+		}
+
+		& .salle + .salle {
+			padding-top: 2.2rem;
+		}
+
+		& .salle[data-travee="3"] {
+			grid-column: span 3;
+		}
+
+		& .salle[data-travee="6"] {
+			grid-column: span 6;
+		}
+
+		& .salle .dessin,
+		& .salle:nth-last-child(odd):nth-child(2) .dessin {
+			right: 1.6rem;
+			bottom: 0.9rem;
+			height: 58%;
+		}
+	}
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+	.volet .salle:hover .dessin {
+		transform: translateY(-4px) rotate(-1.5deg);
+	}
+}
+
+.volet-haut {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex: none;
+	height: 4.6rem;
+	margin-inline: calc(max(1.1rem, var(--marge) - 2rem) - var(--marge));
+}
+
+.volet-bas {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.7rem 2rem;
+	width: 100%;
+	max-width: 60rem;
+	margin-inline: auto;
+
+	& > .bouton {
+		justify-content: center;
+		width: 100%;
+		min-height: 3.4rem;
+		font-size: 1.3rem;
+	}
+}
+
+.volet-tel {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.6rem;
+	min-height: 2.75rem;
+	font-family: var(--lettre);
+	font-size: 1.3rem;
+}
+
+@media (min-width: 900px) {
+	.volet-bas > .bouton {
+		order: 1;
+		width: auto;
+		min-width: 14rem;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.volet[open] {
+		animation: derouler 0.4s var(--glisse);
+	}
+}
+
+@keyframes derouler {
+	from {
+		clip-path: inset(0 0 100%);
+	}
+
+	to {
+		clip-path: inset(0);
+	}
+}
+
+/* ------------------------------------------------------------------ le ruban d'annonce */
+
+.annonce {
+	position: relative;
+	z-index: 51;
+	padding: 0.6rem 1.1rem 0.5rem;
+	background: var(--rouge);
+	color: #fffcee;
+	font-family: var(--lettre);
+	font-size: 1.05rem;
+	line-height: 1.3;
+	text-align: center;
+
+	& a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.2em;
+	}
+}
+
+/* Téléphone couché : les salles sont basses, le nom et le dessin se serrent sans se toucher. */
+@media (max-height: 480px) and (min-width: 700px) {
+	.volet {
+		& .salle > .titre {
+			font-size: 0.78em;
+		}
+
+		& .salle .dessin,
+		& .salle:nth-last-child(odd):nth-child(2) .dessin {
+			right: 1rem;
+			height: 42%;
+		}
+	}
+}
+
+/* Et la barre s'amincit : l'écran n'a pas de hauteur à perdre. */
+@media (max-height: 480px) {
+	:root {
+		--barre: 4rem;
+	}
+
+	.page-carte {
+		--barre: 5.4rem;
+	}
+
+	.barre-feuille {
+		height: 3.4rem;
+	}
+
+	.barre-logo img {
+		width: 4rem;
+	}
+
+	.page-carte .mini-plan {
+		top: 3.2rem;
+
+		&::before {
+			inset-block: -0.6rem -0.15rem;
+		}
+
+		& a {
+			min-height: 2rem;
+			padding-block: 0.15rem 0.05rem;
+			font-size: 1rem;
+		}
+	}
+}

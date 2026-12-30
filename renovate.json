@@ -1,13 +1,13 @@
 {
 	"$schema": "https://docs.renovatebot.com/renovate-schema.json",
-	"description": "Mises à jour automatiques : chaque PR Renovate fusionne seule quand les checks verifier et e2e-visuel sont verts, sauf les montées majeures (étiquette major), les mineures d'un paquet en 0.x et les remplacements de paquet, qui attendent une fusion à la main. Le ruleset de main exige ces deux checks ; e2e-visuel ouvre chaque page en bureau et en téléphone, et une page cassée (statut, erreur JavaScript, image absente, mise en forme perdue) ou qui change à l'écran (captures au pixel près) laisse la PR ouverte. Seule la capture de /evenements, instable, n'est pas comparée en CI : elle se lance à la main (pnpm test:visuel:docker). Un correctif de sécurité connu (alerte GitHub ou OSV) n'attend ni le délai d'un jour ni la plage horaire.",
+	"description": "Mises à jour automatiques, même réglage que le site de Caitlin : chaque PR Renovate fusionne seule quand les checks verifier et e2e-visuel sont verts, sauf les montées majeures (étiquette major), les mineures d'un paquet en 0.x, Payload, Theatre.js et les remplacements de paquet, qui attendent une fusion à la main. Le ruleset de main exige ces deux checks : lint, types, tests unitaires et d'intégration d'un côté ; chaque page et les gestes de l'admin dans un vrai navigateur de l'autre. Un correctif de sécurité connu (alerte GitHub ou OSV) n'attend ni le délai de sept jours ni la plage horaire.",
 	"extends": ["config:recommended", ":dependencyDashboard", ":semanticCommits"],
 	"timezone": "Europe/Paris",
 	"schedule": ["* 0-6 * * *"],
 	"prHourlyLimit": 4,
 	"prConcurrentLimit": 10,
 	"rangeStrategy": "bump",
-	"minimumReleaseAge": "1 day",
+	"minimumReleaseAge": "7 days",
 	"internalChecksFilter": "strict",
 	"osvVulnerabilityAlerts": true,
 	"vulnerabilityAlerts": {
@@ -20,7 +20,7 @@
 	"platformAutomerge": true,
 	"lockFileMaintenance": {
 		"enabled": true,
-		"minimumReleaseAge": "1 day",
+		"minimumReleaseAge": "7 days",
 		"minimumReleaseAgeBehaviour": "timestamp-optional",
 		"automerge": true,
 		"schedule": ["* 0-6 * * 1"]
@@ -42,7 +42,7 @@
 		},
 		{
 			"description": "Next.js et ses paquets compagnons montent ensemble.",
-			"matchPackageNames": ["next", "@next/*", "eslint-config-next"],
+			"matchPackageNames": ["next", "@next/*"],
 			"groupName": "next"
 		},
 		{
@@ -51,19 +51,26 @@
 			"groupName": "react"
 		},
 		{
-			"description": "Tailwind CSS et ses paquets.",
-			"matchPackageNames": ["tailwindcss", "@tailwindcss/*"],
-			"groupName": "tailwindcss"
+			"description": "Payload : tous ses paquets portent exactement la même version, et une montée peut demander une migration de la base. À la main, après « bun run migration ».",
+			"matchPackageNames": ["payload", "@payloadcms/*"],
+			"groupName": "payload",
+			"automerge": false
 		},
 		{
-			"description": "Font Awesome.",
-			"matchPackageNames": ["@fortawesome/*"],
-			"groupName": "fortawesome"
+			"description": "three.js et ses types.",
+			"matchPackageNames": ["three", "@types/three"],
+			"groupName": "three"
 		},
 		{
-			"description": "Rive.",
-			"matchPackageNames": ["@rive-app/*"],
-			"groupName": "rive"
+			"description": "Theatre.js : le mouvement de la carte est réglé dessus, à l'œil.",
+			"matchPackageNames": ["@theatre/*"],
+			"groupName": "theatre",
+			"automerge": false
+		},
+		{
+			"description": "bun : packageManager, types et image du Dockerfile ensemble.",
+			"matchPackageNames": ["bun", "oven/bun", "@types/bun"],
+			"groupName": "bun"
 		},
 		{
 			"description": "Playwright : les deux paquets et l'image Docker de la CI (ci.yml, container.image) doivent garder la même version, sinon e2e-visuel échoue. L'image est épinglée par empreinte (tag@sha256) : Renovate met à jour le tag et l'empreinte ensemble.",
@@ -71,7 +78,7 @@
 			"groupName": "playwright"
 		},
 		{
-			"description": "Image Docker de Playwright : pas de délai d'attente. Le registre mcr.microsoft.com ne donne pas la date de publication des tags ; avec le délai en mode strict, Renovate gardait donc l'image en attente pour toujours et ouvrait la PR Playwright avec les deux paquets seuls (e2e-visuel en échec, navigateur introuvable dans l'ancienne image). Les deux paquets npm du groupe gardent leur délai d'un jour.",
+			"description": "Image Docker de Playwright : pas de délai d'attente. Le registre mcr.microsoft.com ne donne pas la date de publication des tags ; avec le délai en mode strict, Renovate gardait donc l'image en attente pour toujours et ouvrait la PR Playwright avec les deux paquets seuls (e2e-visuel en échec, navigateur introuvable dans l'ancienne image). Les deux paquets npm du groupe gardent leur délai de sept jours.",
 			"matchDatasources": ["docker"],
 			"matchPackageNames": ["mcr.microsoft.com/playwright"],
 			"minimumReleaseAge": null
@@ -83,13 +90,13 @@
 			"allowedVersions": "/^v?\\d*[02468]\\./"
 		},
 		{
-			"description": "Montée majeure de Node : pas de fusion automatique. La production prend la version de .node-version (Railpack), comme la CI.",
+			"description": "Montée majeure de Node : pas de fusion automatique. La CI lit .nvmrc, la production l'image du Dockerfile : les deux montent dans la même PR.",
 			"matchPackageNames": ["node", "@types/node"],
 			"matchUpdateTypes": ["major"],
 			"automerge": false
 		},
 		{
-			"description": "Paquets en 0.x (pocketbase, class-variance-authority, @tailwindcss/typography…) : en SemVer, une mineure 0.x peut casser. Seuls les correctifs (patch) fusionnent seuls ; une mineure attend une fusion à la main.",
+			"description": "Paquets en 0.x (three, @theatre/*, sharp…) : en SemVer, une mineure 0.x peut casser. Seuls les correctifs fusionnent seuls ; une mineure attend une fusion à la main.",
 			"matchCurrentVersion": "/^v?0\\./",
 			"matchUpdateTypes": ["minor"],
 			"automerge": false

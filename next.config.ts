@@ -1,61 +1,58 @@
+import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
 
-// Tests visuels uniquement (PB_INSTANTANE défini) : les images viennent du faux PocketBase local
-// (scripts/fake-pocketbase.mjs). Sans cette variable, la configuration est celle de la production.
-const fauxPocketBase = process.env.PB_INSTANTANE
-	? {
-			dangerouslyAllowLocalIP: true,
-			fauxHote: [{ hostname: '127.0.0.1', port: process.env.FAKE_PB_PORT ?? '18090', protocol: 'http' as const }],
-		}
-	: { dangerouslyAllowLocalIP: undefined, fauxHote: [] }
-
-// En-têtes de sécurité, sur toutes les réponses. Pas de Content-Security-Policy : Rive (wasm), GSAP, Vimeo et les
-// scripts Google du site demanderaient une liste fine, à construire et tester à part.
-// - HSTS sans includeSubDomains ni preload : seul ce domaine est concerné (api. et les autres sous-domaines restent libres).
-// - X-Frame-Options SAMEORIGIN : le site ne peut plus être affiché dans un cadre d'un autre site (clickjacking).
-// - Referrer-Policy : valeur par défaut des navigateurs, écrite ici pour ne pas en dépendre ; Vimeo reçoit toujours
-//   l'origine du site (vidéo de l'accueil restreinte au domaine).
-// - Permissions-Policy : caméra, micro, géolocalisation et paiement coupés ; autoplay et plein écran (vidéo Vimeo)
-//   ne sont pas touchés.
-// Vérifié par scripts/smoke-test.mjs.
-const securityHeaders = [
+// En-têtes de sécurité, sur toutes les réponses. L'admin montre le site dans un cadre : même origine seulement.
+const securite = [
 	{ key: 'Strict-Transport-Security', value: 'max-age=31536000' },
 	{ key: 'X-Content-Type-Options', value: 'nosniff' },
 	{ key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+	// Le minimum qui ne casse ni l'admin, ni les statistiques : pas de liste de scripts, à construire et tester à part.
+	{
+		key: 'Content-Security-Policy',
+		value: "base-uri 'self'; form-action 'self'; frame-ancestors 'self'; object-src 'none'",
+	},
 	{ key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
 	{ key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
 ]
 
 const nextConfig: NextConfig = {
-	/* config options here */
-	// Ne plus annoncer « X-Powered-By: Next.js » sur chaque réponse.
-	poweredByHeader: false,
-	async headers() {
-		return [{ headers: securityHeaders, source: '/:path*' }]
-	},
-	async redirects() {
-		// /battle n'existe pas (seulement /battle/cocktails et /battle/mocktails), mais des liens du CMS y mènent
-		// encore (bouton de l'événement « Le Baiser du Dragon ») : redirection plutôt qu'une 404.
-		return [{ destination: '/battle/cocktails', permanent: false, source: '/battle' }]
-	},
-	images: {
-		...(fauxPocketBase.dangerouslyAllowLocalIP ? { dangerouslyAllowLocalIP: true } : {}),
-		// L'optimiseur (/_next/image) télécharge et décode ce qu'on lui désigne : seule source distante acceptée,
-		// les fichiers du PocketBase du site (pb.files.getURL). Pas de joker de sous-domaine, et port par défaut
-		// seulement (port: '' ; sans cette ligne, n'importe quel port de l'hôte serait accepté).
-		// Si l'adresse du PocketBase change (PB_SERVER_URL), changer aussi cet hôte, sinon les images du CMS
-		// ne s'affichent plus. Vérifié par scripts/tests/config-images.test.mjs et scripts/smoke-test.mjs.
-		remotePatterns: [
-			...fauxPocketBase.fauxHote,
-			{
-				hostname: 'api.latavernedesaventuriers.fr',
-				pathname: '/api/files/**',
-				port: '',
-				protocol: 'https',
-			},
-		],
-	},
+	agentRules: false,
 	allowedDevOrigins: ['192.168.1.128', 'localhost', '127.0.0.1'],
+	// une photo d'appareil récent pèse plus que les 10 Mo que Next laisse passer derrière proxy.ts : un peu plus que
+	// POIDS_MAX (src/payload/rayons.ts), pour que ce soit Payload qui réponde
+	experimental: { proxyClientMaxBodySize: '26mb' },
+	headers: async () => [
+		{ headers: securite, source: '/:path*' },
+		// Les dessins changent rarement : le navigateur les garde un jour, puis vérifie sans faire attendre.
+		{
+			headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=2592000' }],
+			source: '/assets/:path*',
+		},
+	],
+	images: {
+		formats: ['image/avif', 'image/webp'],
+		// Les dessins du site et les images envoyées dans l'admin, et l'image d'attente des vidéos.
+		localPatterns: [{ pathname: '/assets/**' }, { pathname: '/api/medias/file/**' }],
+		// L'image d'attente des vidéos : le serveur la demande à YouTube, jamais le visiteur.
+		remotePatterns: [{ hostname: 'i.ytimg.com', pathname: '/vi/*/hqdefault.jpg', protocol: 'https' }],
+	},
+	output: 'standalone',
+	poweredByHeader: false,
+	// Des liens et des affiches imprimées mènent encore à /battle.
+	redirects: async () => [
+		{ destination: '/battle/cocktails', permanent: true, source: '/battle' },
+		{ destination: '/evenements', permanent: true, source: '/soirees' },
+	],
 }
 
-module.exports = nextConfig
+const config = withPayload(nextConfig, { devBundleServerPackages: false })
+
+export default {
+	...config,
+	// Payload demande au navigateur sa préférence clair/sombre, ce qui fait repartir de zéro chaque première visite. Seul
+	// l'admin s'en sert.
+	headers: async () =>
+		((await config.headers?.()) ?? []).map(regle =>
+			regle.headers.some(h => h.key === 'Critical-CH') ? { ...regle, source: '/admin/:path*' } : regle
+		),
+} satisfies NextConfig

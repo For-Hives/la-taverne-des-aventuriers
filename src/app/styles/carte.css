@@ -1,0 +1,117 @@
+/*
+  La carte dessinée passe derrière toutes les pages. Aucun voile sous les textes : c'est elle qui laisse le papier nu sous
+  les blocs `data-vierge`. Sans JavaScript, sans WebGL ou avec « mouvement réduit », une image fixe occupe le haut.
+*/
+
+.carte-vivante {
+	position: fixed;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+
+	& canvas {
+		width: 100%;
+		height: 100%;
+		opacity: 0;
+		transition: opacity 1.2s;
+	}
+}
+
+html[data-carte="pret"] .carte-vivante canvas {
+	opacity: 1;
+}
+
+html[data-carte="fixe"] .carte-vivante canvas {
+	display: none;
+}
+
+/* Les pages intérieures ont leur propre image : le dessin y laisse nu le côté du titre. */
+:root {
+	--image-fixe: url("/assets/v2/carte-fixe.webp");
+
+	&:has([data-lieu]) {
+		--image-fixe: url("/assets/v2/carte-fixe-lieu.webp");
+	}
+}
+
+@media (max-width: 767px), (max-aspect-ratio: 9 / 10) {
+	:root {
+		--image-fixe: url("/assets/v2/carte-fixe-portrait.webp");
+
+		&:has([data-lieu]) {
+			--image-fixe: url("/assets/v2/carte-fixe-lieu-portrait.webp");
+		}
+	}
+}
+
+/* Un dessin fait déjà face au titre : le parchemin seul. */
+:root:has(.entete-dessin) .carte-vivante {
+	--image-fixe: url("/assets/images/bg_texture.webp");
+}
+
+/* Sur un écran étroit, le texte occupe tout le haut : le lieu se dessine sous lui, jamais dessous. */
+@media (max-width: 767px), (max-aspect-ratio: 9 / 10) {
+	html:is([data-carte="fixe"], :not([data-carte])) .entete:not(:has(.entete-dessin)) {
+		flex-direction: column;
+		gap: 1rem;
+		justify-content: space-between;
+		padding-bottom: 0;
+	}
+
+	html[data-carte="fixe"] .entete:not(:has(.entete-dessin))::after {
+		flex: none;
+		align-self: stretch;
+		aspect-ratio: 1.5;
+		margin-inline: calc(var(--marge) * -1);
+		background: url("/assets/v2/carte-fixe-lieu-portrait.webp") 0 54% / 100% auto no-repeat;
+		mix-blend-mode: multiply;
+		mask-image: linear-gradient(transparent, #000 18% 72%, transparent);
+		content: "";
+	}
+
+	html[data-carte="fixe"]:has([data-lieu]) .carte-vivante::before {
+		display: none;
+	}
+}
+
+/* Le parchemin court sur toute la page, le dessin n'en couvre que le haut. */
+html[data-carte="fixe"] .carte-vivante {
+	position: absolute;
+	background: url("/assets/v2/parchemin-suite.webp") center top / max(100vw, 74rem) auto;
+
+	&::before {
+		position: absolute;
+		inset: 0 0 auto;
+		height: 100svh;
+		background: var(--image-fixe) center / cover no-repeat;
+		mask-image: linear-gradient(#000 80%, transparent);
+		content: "";
+	}
+}
+
+@media (scripting: none) {
+	.carte-vivante {
+		position: absolute;
+		background: url("/assets/v2/parchemin-suite.webp") center top / max(100vw, 74rem) auto;
+
+		&::before {
+			position: absolute;
+			inset: 0 0 auto;
+			height: 100svh;
+			background: var(--image-fixe) center / cover no-repeat;
+			mask-image: linear-gradient(#000 80%, transparent);
+			content: "";
+		}
+	}
+}
+
+/* Sur l'image fixe, qui ne s'écarte pas, les textes posés à même la carte gardent un fond de papier. */
+html[data-carte="fixe"] .entete-texte {
+	background: radial-gradient(closest-side, var(--papier) 60%, transparent);
+}
+
+main,
+.pied {
+	position: relative;
+	z-index: 1;
+}
