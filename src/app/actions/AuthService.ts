@@ -15,6 +15,9 @@ export const authWithPocketBase = async (): Promise<PocketBase | null> => {
 	}
 
 	instance = new PocketBase(url) // Creates a new PocketBase instance with the server URL
+	// Le jeton est fixe et se change à la main : sans cette ligne, pocketbase 0.30 le remplace seul avant son expiration.
+	// À appeler avant save(), qui pose sinon le minuteur.
+	instance.autoAuthRefresh(false)
 	instance.authStore.save(token, null) // Saves the token in the authentication store
 	instance.autoCancellation(false) // Disable auto-cancelation from pocketbase SDK
 
