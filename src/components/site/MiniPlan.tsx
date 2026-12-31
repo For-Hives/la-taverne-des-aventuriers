@@ -14,8 +14,11 @@ export default function MiniPlan({ salles }: { salles: { id: string; nom: string
 	useEffect(() => {
 		const sections = salles.map(s => document.getElementById(s.id)).filter(e => e !== null)
 		const suivre = () => {
-			setColle((plan.current?.getBoundingClientRect().top ?? 999) < 78)
-			const seuil = window.innerHeight * 0.4
+			const bas = plan.current?.getBoundingClientRect()
+			const colleA = plan.current ? Number.parseFloat(getComputedStyle(plan.current).top) : 0
+			setColle((bas?.top ?? 999) < colleA + 2)
+			// une salle atteinte par son lien est la bonne, même sur un écran bas
+			const seuil = Math.max(window.innerHeight * 0.4, (bas?.bottom ?? 0) + 130)
 			setIci(sections.findLast(s => s.getBoundingClientRect().top < seuil)?.id ?? '')
 		}
 		suivre()

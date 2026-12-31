@@ -61,7 +61,7 @@ export default async function RendezVous({ params }: Props) {
 			</Entete>
 
 			<section className="bande">
-				<Piece prete angles="ronds" className="piece-etroite">
+				<Piece prete angles="ronds" className="piece-etroite" decor="figurines">
 					<div className="salle fiche">
 						{prochaine && <Quete seule titre="h2" soiree={prochaine} mot={site.mots?.voirSoiree} />}
 						<Prose texte={presentation?.texte} />
@@ -86,7 +86,7 @@ export default async function RendezVous({ params }: Props) {
 					l.soirees.length > 0 && (
 						<section key={l.titre} className="bande">
 							<Titre vierge className="titre-bande" texte={l.titre} />
-							<Piece porte={i ? 0.7 : 0.3} angles={i ? 'carres' : 'ronds'}>
+							<Piece porte={i ? 0.7 : 0.3} angles={i ? 'carres' : 'ronds'} decor={i ? 'chroniques' : 'monstres'}>
 								<div className="salle">
 									<div className="grille grille-six">
 										{l.soirees.map(s => (

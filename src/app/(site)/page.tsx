@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Bouton, { Lien } from '@/components/site/Bouton'
+import Cire from '@/components/site/Cire'
 import Piece from '@/components/site/Piece'
 import Prose, { Articles } from '@/components/site/Prose'
 import RendezVous from '@/components/site/RendezVous'
@@ -36,7 +37,9 @@ export default async function Accueil() {
 			/>
 			<section data-etape="accueil" className="heros" data-partie="Haut de la page">
 				<div className="heros-texte" data-vierge>
-					<Titre as="h1" className="heros-titre" texte={hero.titre} />
+					<Cire>
+						<Titre as="h1" className="heros-titre" texte={hero.titre} />
+					</Cire>
 					<Titre as="p" className="heros-accroche" texte={hero.accroche} />
 					<div className="heros-boutons">
 						<Bouton className="bouton-encre" {...hero.boutonPlein} />
@@ -73,6 +76,7 @@ export default async function Accueil() {
 					<Piece
 						angles="ronds"
 						porte={0.8}
+						decor="accueil"
 						colonnes={suite.length ? '1fr 1fr' : undefined}
 						className={suite.length ? '' : 'piece-etroite'}
 					>
@@ -91,7 +95,7 @@ export default async function Accueil() {
 					</Piece>
 				) : (
 					programme && (
-						<Piece angles="ronds" porte={0.8} colonnes="3fr 2fr">
+						<Piece angles="ronds" porte={0.8} colonnes="3fr 2fr" decor="accueil">
 							<Programme soiree={programme} mot={site.mots?.voirSoiree} vide={quetes?.vide} />
 						</Piece>
 					)
@@ -107,7 +111,7 @@ export default async function Accueil() {
 			</section>
 
 			<section data-etape="histoire" className="etape histoire" data-partie="L’histoire">
-				<Piece entree="est">
+				<Piece entree="est" decor="histoire">
 					<div className="salle histoire-titre">
 						<Titre texte={histoire?.titre} />
 						{accroche && <Prose className="accroche" liste={[accroche]} />}
@@ -123,7 +127,7 @@ export default async function Accueil() {
 			</section>
 
 			<section data-etape="reservation" className="etape" data-partie="Préparer sa venue">
-				<Piece colonnes="repeat(3, minmax(0, 1fr))">
+				<Piece colonnes="repeat(3, minmax(0, 1fr))" decor="jeux">
 					<div className="salle">
 						<Titre texte={venue?.titre} />
 						{imageVenue && (

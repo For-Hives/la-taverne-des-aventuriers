@@ -2,6 +2,8 @@
 
 import { type CSSProperties, type ReactNode, useLayoutEffect, useRef } from 'react'
 import { calque } from '@/experience/calque'
+import { meubler } from './decor'
+import type { Decor } from './objets'
 import { FIN, plan } from './plan'
 
 /** Qui défile à toute vitesse ne regarde pas les murs se tracer : la salle est bâtie d'emblée. En pixels par ms. */
@@ -25,6 +27,8 @@ type Props = {
 	/** ce que la grille devient sur grand écran : « 5fr 7fr » ; une seule colonne au-dessous de 900 px */
 	colonnes?: string
 	className?: string
+	/** son mobilier (objets.ts) ; sans lui, la pièce reste nue */
+	decor?: Decor
 	entree?: 'est' | 'nord'
 	/** son contenu se lit sans attendre le tracé : l'image principale de la page y est */
 	prete?: boolean
@@ -43,6 +47,7 @@ export default function Piece({
 	children,
 	className = '',
 	colonnes,
+	decor,
 	entree = 'nord',
 	porte,
 	prete,
@@ -55,7 +60,7 @@ export default function Piece({
 		if (!hote) return
 		const calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 		const cellules = [...hote.children].filter(
-			(e): e is HTMLElement => e instanceof HTMLElement && e.tagName !== 'CANVAS'
+			(e): e is HTMLElement => e instanceof HTMLElement && e.tagName !== 'CANVAS' && !e.matches('.piece-decor')
 		)
 		const debuts = cellules.map(() => Number.POSITIVE_INFINITY)
 		const minuteries: number[] = []
@@ -67,6 +72,17 @@ export default function Piece({
 		const relever = () => cellules.map(c => `${c.offsetWidth}x${c.offsetHeight}`).join()
 		let taille = relever()
 		calque.ouvrir()
+		const meubles = decor && meubler(hote, decor)
+		if (meubles) murs.canvas.after(meubles.couche)
+		/** les objets n'arrivent, avec leurs images, qu'à l'approche de la pièce */
+		let meuble = false
+		const installer = () => {
+			if (!meubles) return
+			const { murs: taillesDesMurs, portes, salles } = murs.piece()
+			meubles.ranger(salles, portes, taillesDesMurs)
+			for (const [i, c] of cellules.entries()) if (meuble && c.dataset.etat === 'pose') meubles.montrer(i, true)
+			meuble = true
+		}
 
 		const ages = () => debuts.map(d => (performance.now() - d) / 1000)
 		const boucle = () => {
@@ -76,7 +92,11 @@ export default function Piece({
 		}
 		const poser = (c: HTMLElement) => {
 			if (c.dataset.etat === 'pose') return
+			// arrivée jusqu'au bout de son tracé, ou bâtie d'emblée
+			const tracee = c.dataset.etat === 'entre'
 			c.dataset.etat = 'pose'
+			if (!meuble) installer()
+			meubles?.montrer(cellules.indexOf(c), !tracee)
 			debuts[cellules.indexOf(c)] = performance.now() - 6e4
 			if (!image) murs.dessiner(ages())
 		}
@@ -85,6 +105,9 @@ export default function Piece({
 			const retard = rang * 0.1
 			c.style.setProperty('--retard', `${retard}s`)
 			c.dataset.etat = 'entre'
+			if (!meuble) installer()
+			if (meubles)
+				minuteries.push(window.setTimeout(() => meubles.montrer(cellules.indexOf(c), false), (retard + 1.1) * 1000))
 			debuts[cellules.indexOf(c)] = performance.now() + retard * 1000
 			minuteries.push(window.setTimeout(() => poser(c), (retard + FIN) * 1000))
 			if (!image) image = requestAnimationFrame(boucle)
@@ -121,6 +144,7 @@ export default function Piece({
 			if (taille === relever()) return
 			taille = relever()
 			murs.mesurer()
+			if (meuble) installer()
 		})
 		for (const c of cellules) mesure.observe(c)
 
@@ -131,16 +155,18 @@ export default function Piece({
 			for (const m of minuteries) window.clearTimeout(m)
 			hote.removeEventListener('focusin', atteindre)
 			murs.fermer()
+			meubles?.fermer()
 			delete hote.dataset.batie
 			for (const c of cellules) delete c.dataset.etat
 		}
-	}, [prete])
+	}, [decor, prete])
 
 	return (
 		<div
 			ref={ref}
 			className={`piece ${className}`}
 			data-angles={angles}
+			data-decor={decor}
 			data-colonnes={colonnes ? '' : undefined}
 			data-entree={entree}
 			data-porte={porte}

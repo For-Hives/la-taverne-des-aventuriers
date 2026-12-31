@@ -3,6 +3,7 @@ import Bouton from '@/components/site/Bouton'
 import Entete from '@/components/site/Entete'
 import Etat from '@/components/site/Etat'
 import Horaires from '@/components/site/Horaires'
+import type { Decor } from '@/components/site/objets'
 import Piece from '@/components/site/Piece'
 import Prose, { Articles } from '@/components/site/Prose'
 import Reveler from '@/components/site/Reveler'
@@ -22,6 +23,9 @@ const DESSINS = [
 	{ height: 600, src: '/assets/dessins/fee.webp', width: 600 },
 ]
 
+/** Un mobilier par chapitre, dans l'ordre. */
+const MOBILIER: Decor[] = ['jeux', 'magie', 'bieres', 'crypte', 'pop']
+
 export default async function QuiSommesNous() {
 	const [doc, pratique, site] = await Promise.all([page('qui-sommes-nous'), page('pratique'), page('site')])
 	const chapitres = doc.chapitres ?? []
@@ -37,7 +41,7 @@ export default async function QuiSommesNous() {
 			</Entete>
 			{(ouverture.length > 1 || image) && (
 				<section className="bande">
-					<Piece className="piece-etroite">
+					<Piece className="piece-etroite" decor="histoire">
 						<div className="salle">
 							{image && <Image {...image} sizes="(max-width: 899px) 86vw, 56rem" className="affiche-couchee" />}
 							<Prose liste={ouverture.slice(1)} className="chapeau" />
@@ -62,7 +66,11 @@ export default async function QuiSommesNous() {
 								</span>
 							</Reveler>
 							{texte.length > 0 && (
-								<Piece angles={i % 2 ? 'carres' : 'ronds'} porte={i % 2 ? 0.7 : 0.3}>
+								<Piece
+									angles={i % 2 ? 'carres' : 'ronds'}
+									porte={i % 2 ? 0.7 : 0.3}
+									decor={MOBILIER[i % MOBILIER.length]}
+								>
 									<div className="salle">
 										<Articles liste={texte} />
 									</div>
@@ -75,6 +83,7 @@ export default async function QuiSommesNous() {
 						<Piece
 							angles={i % 2 ? 'carres' : 'ronds'}
 							porte={i % 2 ? 0.7 : 0.3}
+							decor={MOBILIER[i % MOBILIER.length]}
 							colonnes={long ? undefined : i % 2 ? '1fr 1fr' : '5fr 7fr'}
 						>
 							{!long && (

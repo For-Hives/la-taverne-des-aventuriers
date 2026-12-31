@@ -6,6 +6,7 @@ import { useEffect, useRef } from 'react'
 import { calque } from './calque'
 import type { Carte, Zone } from './carte'
 import { ETAPES, type Etape, melanger, type NomDeLieu } from './choregraphie'
+import { auProcesseur } from './processeur'
 
 const VUE = 'taverne-carte-vue'
 
@@ -49,13 +50,6 @@ function situerBloc(bloc: HTMLElement): Zone {
 const releverZones = (selecteur: string): Zone[] =>
 	// le plan du menu n'est pas posé sur la carte
 	[...document.querySelectorAll<HTMLElement>(selecteur)].filter(b => !b.closest('dialog')).map(situerBloc)
-
-/** Les moteurs qui dessinent la 3D avec le seul processeur : Chrome, Linux, puis Windows sans pilote. */
-const auProcesseur = (gl: WebGL2RenderingContext) => {
-	const infos = gl.getExtension('WEBGL_debug_renderer_info')
-	const nom = gl.getParameter(infos ? infos.UNMASKED_RENDERER_WEBGL : gl.RENDERER)
-	return /swiftshader|llvmpipe|softpipe|basic render/i.test(String(nom))
-}
 
 /**
  * La carte dessinée, derrière toutes les pages : elle reste en place d'une page à l'autre et glisse jusqu'au lieu de la

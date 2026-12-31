@@ -332,7 +332,11 @@
 	}
 
 	.page-carte {
-		--barre: 5.4rem;
+		--barre: 6rem;
+
+		& .salle-carte {
+			scroll-margin-top: 3.6rem;
+		}
 	}
 
 	.barre-feuille {
@@ -344,10 +348,10 @@
 	}
 
 	.page-carte .mini-plan {
-		top: 3.2rem;
+		top: 3.7rem;
 
 		&::before {
-			inset-block: -0.6rem -0.15rem;
+			inset-block: -1.1rem -0.35rem;
 		}
 
 		& a {

@@ -32,7 +32,7 @@ export default async function PlanDuSite() {
 				<p className="entete-phrase">Chaque salle de la taverne, et la porte qui y mène.</p>
 			</Entete>
 			<section className="bande">
-				<Piece angles="ronds" colonnes="1fr 1fr">
+				<Piece angles="ronds" colonnes="1fr 1fr" decor="conseils">
 					{SALLES.map(s => (
 						<div key={s.titre} className="salle">
 							<Titre className="titre-salle" texte={s.titre} />
@@ -60,7 +60,7 @@ export default async function PlanDuSite() {
 			</section>
 			<section className="bande">
 				<Titre vierge className="titre-bande" texte="*T*outes les soirées" />
-				<Piece entree="est">
+				<Piece entree="est" decor="chroniques">
 					<div className="salle">
 						{annees.map((a, i) => (
 							<details key={a} className="annee" open={i === 0}>

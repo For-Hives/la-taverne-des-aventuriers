@@ -80,7 +80,7 @@ export function plan(hote: HTMLElement, cellules: HTMLElement[]) {
 	const ronds = angles === 'ronds'
 	/** son texte se lit déjà : le sol est là tout de suite, seuls les murs se tracent */
 	const lue = hote.dataset.prete !== undefined
-	const marge = { bas: 40, cote: 90, haut: 92 }
+	const marge = { bas: 76, cote: 90, haut: 104 }
 	const cadre = { d: 1, droite: 0, gauche: 0, h: 0, l: 0 }
 	let pieces: Cadre[] = []
 	/** Les cellules côte à côte s'éclairent ensemble, d'une seule nappe de lumière. */
@@ -91,7 +91,7 @@ export function plan(hote: HTMLElement, cellules: HTMLElement[]) {
 	let ages: number[] = []
 	/** longueur des pas au-dessus de la porte du nord */
 	let allee = marge.haut
-	let [epais, haut, porte, petit] = [15, 10, 46, false]
+	let [epais, haut, porte, petit] = [16, 27, 52, false]
 
 	const batir = () => {
 		const r = hote.getBoundingClientRect()
@@ -111,7 +111,7 @@ export function plan(hote: HTMLElement, cellules: HTMLElement[]) {
 			return { h: q.height, l: q.width, x: q.left - r.left, y: q.top - r.top }
 		})
 		petit = cadre.l < 700
-		;[epais, haut, porte] = petit ? [10, 6, 38] : [16, 11, 52]
+		;[epais, haut, porte] = petit ? [10, 15, 38] : [16, 27, 52]
 		// Un titre ou des dates posés juste au-dessus : la porte s'en écarte, ou les pas s'arrêtent avant.
 		// Il est parfois dans la section d'avant : on prend le plus bas de ceux qui la précèdent de près.
 		const dessusDe = [...document.querySelectorAll('main :is(.titre-bande, [data-vierge])')]
@@ -404,7 +404,7 @@ export function plan(hote: HTMLElement, cellules: HTMLElement[]) {
 	const dresser = (c: CanvasRenderingContext2D, { debut, piece, x, y }: (typeof coins)[number], i: number) => {
 		const nait = doux((ages[piece] - debut) / 0.35)
 		if (!nait) return
-		const h = haut * 1.7 * levee(piece, 0.12)
+		const h = haut * 1.35 * levee(piece, 0.12)
 		const r = epais * (ronds ? 1.1 : 0.88)
 		const forme = (dy: number) => {
 			c.beginPath()
@@ -477,7 +477,7 @@ export function plan(hote: HTMLElement, cellules: HTMLElement[]) {
 			if (!e) continue
 			for (const [s, f] of parts)
 				for (const o of [0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.6, 1.8]) {
-					const k = haut * e * o
+					const k = 11 * e * o
 					if (m.couche) ctx.fillRect(s + k * 0.6, m.en, f - s, epais + k)
 					else ctx.fillRect(m.en, s + k * 0.6, epais + k, f - s)
 				}
@@ -493,5 +493,25 @@ export function plan(hote: HTMLElement, cellules: HTMLElement[]) {
 		redessiner()
 	}
 	mesurer()
-	return { dessiner, fermer: () => canvas.remove(), mesurer }
+	/** Le passage de chaque porte, battants et pas compris : rien ne doit s'y trouver. */
+	const passages = () =>
+		murs.flatMap(m => {
+			if (m.porte === undefined) return []
+			const [demi, long] = [porte / 2 + 12, porte * 0.5]
+			return m.couche
+				? {
+						b: m.en + epais + long + 12,
+						d: m.porte + demi,
+						g: m.porte - demi,
+						h: m.en - haut - (entree?.y === m.en + epais ? allee : 0),
+					}
+				: { b: m.porte + demi, d: m.en + epais + 14, g: m.en - long, h: m.porte - demi - haut }
+		})
+	return {
+		canvas,
+		dessiner,
+		fermer: () => canvas.remove(),
+		mesurer,
+		piece: () => ({ murs: { epais, haut }, portes: passages(), salles: pieces }),
+	}
 }

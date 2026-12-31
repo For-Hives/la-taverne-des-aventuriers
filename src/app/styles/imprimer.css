@@ -4,6 +4,7 @@
 .carte-vivante,
 .mini-plan,
 .piece-plan,
+.piece-decor,
 .boutons,
 .produit-suite,
 .pied,
@@ -119,4 +120,16 @@
 /* Sous la dernière liste, dont la fin de ligne déborde un peu à l’impression. */
 .mention {
 	margin-top: 1.8rem !important;
+}
+
+.cire-toile {
+	display: none;
+}
+
+.cire[data-cire] .heros-titre {
+	color: #582615;
+}
+
+.cire[data-cire] .heros-titre .rouge {
+	color: var(--rouge);
 }

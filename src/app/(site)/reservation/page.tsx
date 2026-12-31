@@ -38,7 +38,7 @@ export default async function Reservation() {
 				</p>
 			</Entete>
 			<section className="bande" data-partie="Les façons de réserver">
-				<Piece angles="ronds" colonnes="repeat(3, minmax(0, 1fr))" className="portes">
+				<Piece angles="ronds" colonnes="repeat(3, minmax(0, 1fr))" className="portes" decor="accueil">
 					{portes.map(
 						p =>
 							p.lien &&
@@ -55,7 +55,7 @@ export default async function Reservation() {
 				</Piece>
 			</section>
 			<section className="bande" data-partie="La page">
-				<Piece entree="est" colonnes="1fr 1fr">
+				<Piece entree="est" colonnes="1fr 1fr" decor="conseils">
 					{conseils.map((c, i) => (
 						// biome-ignore lint/suspicious/noArrayIndexKey: les deux salles gardent leur place
 						<div key={i} className="salle">

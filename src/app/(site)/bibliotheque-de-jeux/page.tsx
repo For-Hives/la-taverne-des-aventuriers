@@ -30,7 +30,7 @@ export default async function Ludotheque() {
 
 			{intro.length > 0 && (
 				<section className="bande">
-					<Piece prete className="piece-etroite" porte={0.7}>
+					<Piece prete className="piece-etroite" porte={0.7} decor="bibliotheque">
 						<div className="salle">
 							<Prose liste={intro} className="chapeau" />
 						</div>
@@ -82,7 +82,7 @@ export default async function Ludotheque() {
 			</section>
 
 			<section className="bande" data-partie="Toute la collection">
-				<Piece entree="est" colonnes="1fr 1fr">
+				<Piece entree="est" colonnes="1fr 1fr" decor="pop">
 					<div className="salle">
 						<Titre texte={myludo?.titre} />
 						{myludo?.texte && <Resume texte={myludo.texte} />}

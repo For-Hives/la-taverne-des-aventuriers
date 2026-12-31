@@ -2,6 +2,7 @@ import Image from 'next/image'
 import Bouton from '@/components/site/Bouton'
 import Entete from '@/components/site/Entete'
 import MiniPlan from '@/components/site/MiniPlan'
+import type { Decor } from '@/components/site/objets'
 import Piece from '@/components/site/Piece'
 import Repli from '@/components/site/Repli'
 import Titre, { Phrase } from '@/components/site/Titre'
@@ -19,19 +20,26 @@ export const generateMetadata = async () => {
 }
 
 /** Les salles de la taverne : ce qui se commande ensemble se range ensemble. */
-const SALLES: { id: string; nom: string; rayons: Rayon[]; colonnes?: string }[] = [
-	{ id: 'cocktails', nom: 'Cocktails', rayons: ['cocktails'] },
-	{ id: 'sans-alcool', nom: 'Sans alcool', rayons: ['mocktails'] },
-	{ id: 'classiques', nom: 'Classiques', rayons: ['long-drinks', 'shooters'] },
-	{ id: 'manger', nom: 'À manger', rayons: ['planches', 'plaisirs'] },
-	{ colonnes: '1fr 1fr', id: 'bieres', nom: 'Bières', rayons: ['bieres-pression', 'bieres-bouteille'] },
+const SALLES: { id: string; nom: string; rayons: Rayon[]; colonnes?: string; decor: Decor }[] = [
+	{ decor: 'cocktails', id: 'cocktails', nom: 'Cocktails', rayons: ['cocktails'] },
+	{ decor: 'sansAlcool', id: 'sans-alcool', nom: 'Sans alcool', rayons: ['mocktails'] },
+	{ decor: 'classiques', id: 'classiques', nom: 'Classiques', rayons: ['long-drinks', 'shooters'] },
+	{ decor: 'manger', id: 'manger', nom: 'À manger', rayons: ['planches', 'plaisirs'] },
 	{
 		colonnes: '1fr 1fr',
+		decor: 'bieres',
+		id: 'bieres',
+		nom: 'Bières',
+		rayons: ['bieres-pression', 'bieres-bouteille'],
+	},
+	{
+		colonnes: '1fr 1fr',
+		decor: 'vins',
 		id: 'vins',
 		nom: 'Vins',
 		rayons: ['vins-rouges', 'vins-blancs', 'vins-roses'],
 	},
-	{ colonnes: '1fr 1fr', id: 'softs', nom: 'Fraîches et chaudes', rayons: ['softs', 'chaudes'] },
+	{ colonnes: '1fr 1fr', decor: 'softs', id: 'softs', nom: 'Fraîches et chaudes', rayons: ['softs', 'chaudes'] },
 ]
 
 function Ligne({ epuise, prix2, produit: p }: { epuise: string; prix2: [string, string] | null; produit: Produit }) {
@@ -118,6 +126,7 @@ export default async function Carte() {
 							porte={i % 2 ? 0.28 : 0.72}
 							colonnes={s.rayons.length > 1 ? s.colonnes : undefined}
 							angles={i % 2 ? 'carres' : 'ronds'}
+							decor={s.decor}
 						>
 							{s.rayons.map(({ label, liste, rayon, textes }, rang) => {
 								const prix2 = deuxPrix(rayon)
@@ -153,7 +162,7 @@ export default async function Carte() {
 			</div>
 
 			<section className="bande" data-partie="L’invitation aux battles">
-				<Piece entree="est" className="piece-etroite">
+				<Piece entree="est" className="piece-etroite" decor="bagarre">
 					<div className="salle invitation">
 						<Titre texte={doc.battle?.titre} />
 						{doc.battle?.phrase && <p className="fiche-resume">{doc.battle.phrase}</p>}

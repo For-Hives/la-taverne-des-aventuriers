@@ -104,7 +104,7 @@ export default async function Battle({ params }: Props) {
 				</Reveler>
 			</section>
 			<section className="bande" data-partie="Titre et règles du jeu">
-				<Piece entree="est" className="piece-etroite">
+				<Piece entree="est" className="piece-etroite" decor="bagarre">
 					<div className="salle">
 						<Titre className="titre-salle" texte="*L*es règles du duel" />
 						<Articles liste={regles} />

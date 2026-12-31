@@ -111,7 +111,7 @@ export default async function Soiree({ params }: Props) {
 
 			<section className="bande">
 				{couchee && affiche && (
-					<Piece prete angles="ronds" porte={0.75}>
+					<Piece prete angles="ronds" porte={0.75} decor="monstres">
 						<div className="salle">
 							<Image
 								{...affiche}
@@ -127,6 +127,7 @@ export default async function Soiree({ params }: Props) {
 					prete
 					angles={couchee ? 'carres' : 'ronds'}
 					porte={couchee ? 0.3 : 0.75}
+					decor="quetes"
 					colonnes={debout ? '5fr 7fr' : undefined}
 					className={debout ? '' : 'piece-etroite'}
 				>
@@ -184,7 +185,7 @@ export default async function Soiree({ params }: Props) {
 			{autres.length > 0 && (
 				<section className="bande">
 					<Titre vierge className="titre-bande" texte={suivantes.length ? liste.titreAvenir : liste.titrePassees} />
-					<Piece porte={0.3}>
+					<Piece porte={0.3} decor="chroniques">
 						<div className="salle">
 							<div className="grille grille-six">
 								{autres.map(s => (

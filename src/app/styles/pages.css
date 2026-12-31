@@ -29,6 +29,57 @@
 		2px 2px 12px rgb(88 38 21 / 0.4);
 }
 
+/*
+  Le titre coulé à la cire (experience/cire.ts). Tant qu'elle n'est pas là, on voit son tracé préparatoire, pâle ; si elle
+  ne vient jamais, il prend sa couleur tout seul.
+*/
+.cire {
+	position: relative;
+}
+
+.cire-toile {
+	position: absolute;
+	max-width: none;
+	pointer-events: none;
+}
+
+.cire[data-cire="prise"] .heros-titre,
+.cire[data-cire="prise"] .heros-titre .rouge {
+	color: transparent;
+	text-shadow: none;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+	.cire:not([data-cire="prise"], [data-cire="encre"]) .heros-titre,
+	.cire:not([data-cire="prise"], [data-cire="encre"]) .heros-titre .rouge {
+		color: rgb(88 38 21 / 0.24);
+		text-shadow: none;
+	}
+
+	.cire:not([data-cire]) .heros-titre {
+		animation: encrer 0.6s 4s forwards;
+	}
+
+	.cire:not([data-cire]) .heros-titre .rouge {
+		animation-name: encrer-rouge;
+		animation-duration: 0.6s;
+		animation-delay: 4s;
+		animation-fill-mode: forwards;
+	}
+}
+
+@keyframes encrer {
+	to {
+		color: #582615;
+	}
+}
+
+@keyframes encrer-rouge {
+	to {
+		color: var(--rouge);
+	}
+}
+
 .heros-accroche {
 	margin-block: 1.9rem 2.4rem;
 	font-family: var(--lettre);
@@ -62,7 +113,7 @@
 }
 
 .quetes-rendez-vous {
-	margin-top: 2.6rem;
+	margin-top: 4.6rem;
 
 	& .rendez-vous {
 		justify-content: center;
@@ -274,8 +325,8 @@
 
 .bande {
 	display: grid;
-	gap: 5.5rem;
-	padding-block: 0 clamp(6rem, 14vh, 9rem);
+	gap: 7.2rem;
+	padding-block: 0 clamp(8rem, 19vh, 12rem);
 	scroll-margin-top: calc(var(--barre) + 4rem);
 }
 
@@ -384,21 +435,38 @@
 /* ------------------------------------------------------------------ la carte des boissons */
 
 .page-carte {
-	--barre: 8.6rem;
+	/* la barre du haut, le plan des salles et l'air qui les sépare */
+	--barre: 10.4rem;
+
+	/* le titre visé se pose juste sous le plan, avec de l'air au-dessus */
+	& .salle-carte {
+		gap: 0;
+		padding-bottom: clamp(9.5rem, 24vh, 14rem);
+		scroll-margin-top: 8rem;
+	}
+
+	& .rayon-tete {
+		margin-bottom: clamp(1.9rem, 1.4rem + 1.4vw, 2.8rem);
+	}
+
+	& .rayon-phrase {
+		margin-top: -0.7rem;
+		margin-bottom: 2.2rem;
+	}
 }
 
 /* Un petit plan de la taverne : des cases mitoyennes, comme les pièces au-dessous. */
 .mini-plan {
 	position: sticky;
-	top: 4.7rem;
+	top: 5.9rem;
 	z-index: 20;
 	width: fit-content;
 	max-width: 100%;
-	margin: 0 auto 4.5rem;
+	margin: 0 auto 6.5rem;
 
 	&::before {
 		position: absolute;
-		inset: -1.4rem -100vw -0.45rem;
+		inset: -2.6rem -100vw -0.95rem;
 		background: #f3dfb6 url("/assets/v2/barre.webp") center / 62rem;
 		background-blend-mode: multiply;
 		border-bottom: 1.5px solid var(--encre);
@@ -434,10 +502,10 @@
 	& a {
 		display: grid;
 		align-items: center;
-		min-height: 2.9rem;
-		padding: 0.3rem 1.15rem 0.2rem;
+		min-height: 3.1rem;
+		padding: 0.4rem clamp(1.1rem, 1.7vw, 1.7rem) 0.3rem;
 		font-family: var(--lettre);
-		font-size: 1.08rem;
+		font-size: 1.12rem;
 		white-space: nowrap;
 		transition:
 			background-color 0.3s,

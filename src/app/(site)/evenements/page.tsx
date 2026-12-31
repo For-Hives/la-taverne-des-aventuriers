@@ -34,14 +34,14 @@ export default async function Evenements() {
 				<section className="bande">
 					<Titre vierge className="titre-bande" texte={doc.titreUne} />
 					{une && (
-						<Piece prete angles="ronds" className="piece-etroite">
+						<Piece prete angles="ronds" className="piece-etroite" decor="quetes">
 							<div className="salle">
 								<Quete seule premiere soiree={une} mot={mot} />
 							</div>
 						</Piece>
 					)}
 					{programme && (
-						<Piece prete={!une} angles="ronds" colonnes="3fr 2fr">
+						<Piece prete={!une} angles="ronds" colonnes="3fr 2fr" decor="accueil">
 							<Programme premiere={!une} soiree={programme} mot={mot} vide={suite.length ? '' : doc.vide} />
 						</Piece>
 					)}
@@ -51,7 +51,7 @@ export default async function Evenements() {
 			{(suite.length > 0 || !(une || programme)) && (
 				<section className="bande">
 					<Titre vierge className="titre-bande" texte={doc.titreAvenir} />
-					<Piece porte={0.3} className={suite.length < 5 ? 'piece-etroite' : ''}>
+					<Piece porte={0.3} className={suite.length < 5 ? 'piece-etroite' : ''} decor="monstres">
 						<div className="salle">
 							{suite.length === 1 ? (
 								<Quete seule soiree={suite[0]} mot={mot} />
@@ -76,7 +76,7 @@ export default async function Evenements() {
 
 			{intro.length > 0 && (
 				<section className="bande">
-					<Piece entree="est" className="piece-etroite">
+					<Piece entree="est" className="piece-etroite" decor="figurines">
 						<div className="salle">
 							<Prose liste={intro} />
 							<div className="boutons">
@@ -91,7 +91,7 @@ export default async function Evenements() {
 			{passees.length > 0 && (
 				<section className="bande" id="chroniques">
 					<Titre vierge className="titre-bande" texte={doc.titrePassees} />
-					<Piece angles="ronds" porte={0.7}>
+					<Piece angles="ronds" porte={0.7} decor="chroniques">
 						<div className="salle">
 							<Chroniques
 								genres={GENRES.map(g => ({ nom: g.label, valeur: g.value }))}

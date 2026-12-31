@@ -36,7 +36,7 @@ export default async function Contact() {
 				<Etat />
 			</Entete>
 			<section className="bande" data-partie="Les petits titres">
-				<Piece angles="ronds" colonnes="1fr 1fr" porte={0.28}>
+				<Piece angles="ronds" colonnes="1fr 1fr" porte={0.28} decor="horaires">
 					<div className="salle" data-partie="Horaires de la semaine">
 						<Titre className="titre-salle" texte={doc.titreHoraires} />
 						<Horaires />
@@ -58,7 +58,7 @@ export default async function Contact() {
 				</Piece>
 			</section>
 			<section className="bande">
-				<Piece entree="est" colonnes="7fr 5fr">
+				<Piece entree="est" colonnes="7fr 5fr" decor="ecrire">
 					<div className="salle">
 						<Titre className="titre-salle" texte={doc.titreEcrire} />
 						<ul className="voies" data-partie="Réseaux">

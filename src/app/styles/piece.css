@@ -24,6 +24,196 @@
 	pointer-events: none;
 }
 
+/*
+  Le mobilier : des dessins posés entre les murs et le texte. Rien n'y est à lire ni à cliquer ; s'il ne vient pas, la
+  pièce reste nue.
+*/
+.piece-decor {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+}
+
+.objet {
+	position: absolute;
+	opacity: 0;
+
+	& img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		max-width: none;
+		transform-origin: 50% 96%;
+	}
+
+	&[data-pose] {
+		opacity: 1;
+	}
+
+	/* ce qui flotte se déplace, son ombre reste au sol */
+	&:is([data-vie="flotte"], [data-vie="vole"]) img:first-child {
+		clip-path: inset(0 0 12% 0);
+	}
+
+	& img + img {
+		clip-path: inset(88% 0 0 0);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	/* Comme un pion qu'on pose : il descend de la main, touche la carte, se tasse à peine. */
+	.objet[data-pose="arrive"] {
+		animation: poser 0.55s calc(var(--rang) * 0.14s) backwards cubic-bezier(0.3, 0.7, 0.35, 1);
+	}
+
+	.objet[data-pose] img {
+		will-change: auto;
+	}
+
+	.objet[data-pose][data-vie="respire"] img {
+		animation: respirer 4.2s calc(var(--rang) * -1.3s) ease-in-out infinite;
+	}
+
+	.objet[data-pose][data-vie="marche"] img {
+		animation: dandiner 3.6s calc(var(--rang) * -0.9s) ease-in-out infinite;
+	}
+
+	.objet[data-pose][data-vie="flotte"] img:first-child {
+		animation: flotter 5s ease-in-out infinite;
+	}
+
+	.objet[data-pose][data-vie="vole"] img:first-child {
+		animation: voler 3.4s ease-in-out infinite;
+	}
+
+	.objet[data-pose][data-vie="pend"] img {
+		transform-origin: 40% 0;
+		animation: pendre 5.5s ease-in-out infinite;
+	}
+
+	/* une lueur chaude qui vacille, au sol et sur le mur */
+	.objet[data-vie="luit"]::before {
+		position: absolute;
+		top: 22%;
+		left: 50%;
+		width: 9rem;
+		aspect-ratio: 1;
+		background: radial-gradient(closest-side, rgb(238 150 48 / 0.34), rgb(238 150 48 / 0.12) 55%, transparent);
+		content: "";
+		translate: -50% -50%;
+		animation: vaciller 2.9s calc(var(--rang) * -0.7s) ease-in-out infinite;
+	}
+
+	.objet[data-surpris]:not([data-vie="fuit"]) img:first-child {
+		animation: sursauter 0.6s cubic-bezier(0.3, 0.7, 0.35, 1);
+	}
+
+	/* les rats filent vers le mur le plus proche, et reviennent quand c'est calme */
+	.objet[data-vie="fuit"] img {
+		transition:
+			translate 0.9s ease-out,
+			opacity 0.5s ease-out;
+	}
+
+	.objet[data-vie="fuit"][data-surpris] img {
+		opacity: 0;
+		translate: calc(var(--sens) * 4.5rem) 0;
+		transition:
+			translate 0.45s ease-in,
+			opacity 0.2s 0.25s ease-in;
+	}
+}
+
+@keyframes poser {
+	from {
+		opacity: 0;
+		transform: translateY(-1.1rem) rotate(-3deg);
+	}
+
+	60% {
+		opacity: 1;
+		transform: none;
+	}
+
+	78% {
+		transform: scaleY(0.965);
+	}
+}
+
+@keyframes respirer {
+	50% {
+		transform: scale(1.012, 1.03);
+	}
+}
+
+@keyframes dandiner {
+	0%,
+	100% {
+		transform: rotate(-1.6deg);
+	}
+
+	50% {
+		transform: rotate(1.6deg);
+	}
+}
+
+@keyframes flotter {
+	50% {
+		transform: translateY(-0.45rem);
+	}
+}
+
+@keyframes voler {
+	25% {
+		transform: translate(0.3rem, -0.4rem) scaleY(0.94);
+	}
+
+	60% {
+		transform: translate(-0.25rem, -0.15rem) scaleY(1.04);
+	}
+}
+
+@keyframes pendre {
+	50% {
+		transform: scaleY(1.09);
+	}
+}
+
+@keyframes vaciller {
+	0%,
+	100% {
+		opacity: 0.75;
+	}
+
+	30% {
+		opacity: 1;
+	}
+
+	46% {
+		opacity: 0.62;
+	}
+
+	70% {
+		opacity: 0.95;
+	}
+}
+
+@keyframes sursauter {
+	30% {
+		transform: translateY(-0.75rem) rotate(4deg);
+	}
+
+	62% {
+		transform: none;
+	}
+
+	78% {
+		transform: scaleY(0.95);
+	}
+}
+
 .salle {
 	position: relative;
 	z-index: 1;
@@ -90,13 +280,19 @@
 	grid-column: 1 / -1;
 }
 
+/* Une pièce meublée laisse, au pied du mur du fond, la place d'un meuble. */
+.piece[data-decor] > .salle {
+	padding-top: clamp(2.7rem, 1.5rem + 3.2vw, 4.6rem);
+	padding-bottom: clamp(2.3rem, 1.4rem + 2.4vw, 3.8rem);
+}
+
 @media (min-width: 900px) {
 	.piece {
 		grid-template-columns: var(--colonnes, minmax(0, 1fr));
 	}
 
 	/* Côte à côte, les salles commencent à la même hauteur. */
-	.piece[data-colonnes] > .salle:not(.salle-large) {
+	.piece[data-colonnes]:not([data-decor]) > .salle:not(.salle-large) {
 		padding-top: clamp(1.75rem, 1.1rem + 2vw, 3rem);
 	}
 }

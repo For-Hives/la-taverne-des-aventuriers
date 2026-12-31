@@ -15,7 +15,7 @@ export default async function Mentions() {
 		<main id="contenu" className="page" data-lieu="montagne">
 			<Entete titre={doc.titre} />
 			<section className="bande">
-				<Piece className="piece-etroite">
+				<Piece className="piece-etroite" decor="ecrire">
 					<div className="salle">
 						<Prose texte={doc.texte} className="mentions" />
 					</div>
